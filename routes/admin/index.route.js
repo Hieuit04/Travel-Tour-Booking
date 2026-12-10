@@ -12,6 +12,9 @@ const profileRouters = require('./profile.route');
 const promotionRouters = require('./promotion.route');
 const blogRouters = require('./blog.route');
 const { verifyToken } = require('../../middlewares/admin/auth.middleware');
+const settingMidelware = require('../../middlewares/client/setting.midelware');
+
+router.use(settingMidelware.websiteInfo)
 
 router.use('/account', accountRouters);
 router.use('/dashboard', verifyToken, dashboardRouters);

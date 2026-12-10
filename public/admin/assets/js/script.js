@@ -816,6 +816,26 @@ if (userEditForm) {
 // Validate setting website info form
 const settingWebsiteInfoForm = document.querySelector('.section-8 #setting-website-info-form');
 if (settingWebsiteInfoForm) {
+  const trackPondState = (pond, selector) => {
+    const inputEl = settingWebsiteInfoForm.querySelector(selector);
+    const defaultUrl = inputEl ? (inputEl.getAttribute('image-default') || '') : '';
+    const state = { defaultUrl, touched: false };
+    if (!pond) return state;
+
+    pond.on('removefile', () => {
+      state.touched = true;
+    });
+    pond.on('addfile', (err, fileItem) => {
+      if (!err && fileItem && (!defaultUrl || fileItem.source !== defaultUrl)) {
+        state.touched = true;
+      }
+    });
+    return state;
+  };
+
+  const logoState = trackPondState(filePond.logo, '#logo');
+  const faviconState = trackPondState(filePond.favicon, '#favicon');
+
   const validator = new JustValidate('#setting-website-info-form');
   validator
     .addField('#nameWebsite', [
@@ -859,8 +879,13 @@ if (settingWebsiteInfoForm) {
       const categoryIdSection4 = event.target.categoryIdSection4.value;
       const titleSection6 = event.target.titleSection6 ? event.target.titleSection6.value : "";
       const categoryIdSection6 = event.target.categoryIdSection6.value;
-      const logo = filePond.logo?.getFile()?.file || null;
-      const favicon = filePond.favicon?.getFile()?.file || null;
+
+      const logoItem = filePond.logo?.getFile() || null;
+      const faviconItem = filePond.favicon?.getFile() || null;
+      const isNewLogo = Boolean(logoItem?.file && (logoState.touched || !logoState.defaultUrl || logoItem.source !== logoState.defaultUrl));
+      const isNewFavicon = Boolean(faviconItem?.file && (faviconState.touched || !faviconState.defaultUrl || faviconItem.source !== faviconState.defaultUrl));
+      const shouldRemoveLogo = Boolean(!logoItem && logoState.defaultUrl && logoState.touched);
+      const shouldRemoveFavicon = Boolean(!faviconItem && faviconState.defaultUrl && faviconState.touched);
 
       const formData = new FormData();
       formData.append('nameWebsite', nameWebsite);
@@ -871,11 +896,15 @@ if (settingWebsiteInfoForm) {
       formData.append('categoryIdSection4', categoryIdSection4);
       formData.append('titleSection6', titleSection6);
       formData.append('categoryIdSection6', categoryIdSection6);
-      if (logo) {
-        formData.append('logo', logo, logo.name || 'logo.png');
+      if (isNewLogo) {
+        formData.append('logo', logoItem.file, logoItem.file.name || 'logo.png');
+      } else if (shouldRemoveLogo) {
+        formData.append('removeLogo', '1');
       }
-      if (favicon) {
-        formData.append('favicon', favicon, favicon.name || 'favicon.png');
+      if (isNewFavicon) {
+        formData.append('favicon', faviconItem.file, faviconItem.file.name || 'favicon.png');
+      } else if (shouldRemoveFavicon) {
+        formData.append('removeFavicon', '1');
       }
 
       fetch(`/${pathAdmin}/setting/website-info`, {
@@ -892,6 +921,14 @@ if (settingWebsiteInfoForm) {
             notyf.error(data.message);
           }
           if (data.code === 'success') {
+            if (shouldRemoveLogo) {
+              logoState.defaultUrl = '';
+              logoState.touched = false;
+            }
+            if (shouldRemoveFavicon) {
+              faviconState.defaultUrl = '';
+              faviconState.touched = false;
+            }
             notyf.success(data.message);
           }
         })

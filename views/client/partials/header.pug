@@ -9,8 +9,8 @@ header.header
           )
       a.inner-logo(href="/")
         img(
-          alt=settingWebsiteInfo.nameWebsite
-          src=settingWebsiteInfo.logo
+          alt=(settingWebsiteInfo && settingWebsiteInfo.nameWebsite ? settingWebsiteInfo.nameWebsite : "Logo")
+          src=(settingWebsiteInfo && settingWebsiteInfo.logo ? settingWebsiteInfo.logo : "/client/assets/images/logo.svg")
           )
       .inner-menu-overlay
       nav.inner-menu

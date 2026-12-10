@@ -121,7 +121,6 @@ module.exports.createPost = async (req, res) => {
     req.body.createdBy = res.locals.account.id;
     const newRecord = new Category(req.body);
     await newRecord.save();
-
     if (avatarPath) {
       await sendToQueue("media_upload_queue", {
         model: "Category",
@@ -144,7 +143,7 @@ module.exports.createPost = async (req, res) => {
     })
   }
 }
-
+ 
 module.exports.edit = async (req, res) => {
   try {
     const id = req.params.id;

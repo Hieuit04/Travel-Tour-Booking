@@ -3,6 +3,7 @@ include ../mixins/select-tree.pug
 
 block main
   if(pers.includes("website-info-view"))
+    - const info = settingWebsiteInfo || {}
     h1.box-title Thông tin website
 
     //- Section 8
@@ -10,41 +11,41 @@ block main
       form(id="setting-website-info-form")
         .inner-group
           label(for="nameWebsite") Tên website
-          input(type="text" name="nameWebsite" id="nameWebsite" value = settingWebsiteInfo.nameWebsite)
+          input(type="text" name="nameWebsite" id="nameWebsite" value=(info.nameWebsite || ""))
         .inner-group
           label(for="phone") Số điện thoại
-          input(type="text" name="phone" id="phone" value = settingWebsiteInfo.phone)
+          input(type="text" name="phone" id="phone" value=(info.phone || ""))
         .inner-group
           label(for="email") Email
-          input(type="email" name="email" id="email" value = settingWebsiteInfo.email)
+          input(type="email" name="email" id="email" value=(info.email || ""))
         .inner-group
           label(for="address") Địa chỉ
-          input(type="text" name="address" id="address" value = settingWebsiteInfo.address)
+          input(type="text" name="address" id="address" value=(info.address || ""))
         .inner-group
           label(for="titleSection4") Tiêu đề của Section 4
-          input(type="text" name="titleSection4" id="titleSection4" value=(settingWebsiteInfo && settingWebsiteInfo.titleSection4 ? settingWebsiteInfo.titleSection4 : "") placeholder="Nhập tiêu đề Section 4...")
+          input(type="text" name="titleSection4" id="titleSection4" value=(info.titleSection4 || "") placeholder="Nhập tiêu đề Section 4...")
         .inner-group
           label(for="categoryIdSection4") Danh mục của Section 4
           select(name="categoryIdSection4" id="categoryIdSection4")
             option(value="") -- Chọn danh mục --
             //- 2. Gọi mixin truyền vào categoryTree từ backend
             if categoryTree
-              +select-tree(categoryTree,1,settingWebsiteInfo.categoryIdSection4)
+              +select-tree(categoryTree,1,(info.categoryIdSection4 || ""))
         .inner-group
           label(for="titleSection6") Tiêu đề của Section 6
-          input(type="text" name="titleSection6" id="titleSection6" value=(settingWebsiteInfo && settingWebsiteInfo.titleSection6 ? settingWebsiteInfo.titleSection6 : "") placeholder="Nhập tiêu đề Section 6...")
+          input(type="text" name="titleSection6" id="titleSection6" value=(info.titleSection6 || "") placeholder="Nhập tiêu đề Section 6...")
         .inner-group
           label(for="categoryIdSection6") Danh mục của Section 6 
           select(name="categoryIdSection6" id="categoryIdSection6")
             option(value="") -- Chọn danh mục --
             if categoryTree
-              +select-tree(categoryTree,1,settingWebsiteInfo.categoryIdSection6)
+              +select-tree(categoryTree,1,(info.categoryIdSection6 || ""))
         .inner-group
           label(for="logo") Logo
-          input(type="file" name="logo" id="logo" accept="image/*" filepondImage image-default = settingWebsiteInfo.logo).inner-upload-image
+          input(type="file" name="logo" id="logo" accept="image/*" filepondImage image-default=(info.logo || "")).inner-upload-image
         .inner-group
           label(for="favicon") Favicon
-          input(type="file" name="favicon" id="favicon" accept="image/*" filepondImage image-default = settingWebsiteInfo.favicon).inner-upload-image
+          input(type="file" name="favicon" id="favicon" accept="image/*" filepondImage image-default=(info.favicon || "")).inner-upload-image
         .inner-group.inner-two-col.text-center
           button.btn-create(type="submit") Cập nhật
       .inner-link

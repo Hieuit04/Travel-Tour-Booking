@@ -4,11 +4,11 @@
     .inner-wrap
       .inner-item
         i.fa-solid.fa-phone
-        | #{settingWebsiteInfo.phone}
+        | #{settingWebsiteInfo && settingWebsiteInfo.phone ? settingWebsiteInfo.phone : ""}
       .inner-item
         i.fa-solid.fa-envelope
-        | #{settingWebsiteInfo.email}
+        | #{settingWebsiteInfo && settingWebsiteInfo.email ? settingWebsiteInfo.email : ""}
       .inner-item
         i.fa-solid.fa-building
-        | #{settingWebsiteInfo.address}
+        | #{settingWebsiteInfo && settingWebsiteInfo.address ? settingWebsiteInfo.address : ""}
 // End Top Header

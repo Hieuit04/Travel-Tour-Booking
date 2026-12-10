@@ -107,7 +107,7 @@ module.exports.home = async (req, res) => {
   // end section4
 
   // section6
-  const categoryIdSection6 = res.locals.settingWebsiteInfo.categoryIdSection6;
+  const categoryIdSection6 = res.locals.settingWebsiteInfo ? res.locals.settingWebsiteInfo.categoryIdSection6 : null;
   let categorySection6 = null;
   if (categoryIdSection6) {
     categorySection6 = await Category.findOne({

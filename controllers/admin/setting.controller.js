@@ -30,34 +30,57 @@ module.exports.websiteInfo = async (req, res) => {
 };
 
 module.exports.websiteInfoPatch = async (req, res) => {
-  const logoPath = (req.files && req.files.logo && req.files.logo.length > 0) ? req.files.logo[0].path : null;
-  const faviconPath = (req.files && req.files.favicon && req.files.favicon.length > 0) ? req.files.favicon[0].path : null;
+  try {
+    const logoPath = (req.files && req.files.logo && req.files.logo.length > 0) ? req.files.logo[0].path : null;
+    const faviconPath = (req.files && req.files.favicon && req.files.favicon.length > 0) ? req.files.favicon[0].path : null;
 
-  delete req.body.logo;
-  delete req.body.favicon;
+    const removeLogo = req.body.removeLogo === "1" && !logoPath;
+    const removeFavicon = req.body.removeFavicon === "1" && !faviconPath;
 
-  const record = await SettingWebsiteInfo.findOneAndUpdate({}, req.body, { upsert: true, new: true });
+    const updateData = {
+      nameWebsite: req.body.nameWebsite || "",
+      phone: req.body.phone || "",
+      email: req.body.email || "",
+      address: req.body.address || "",
+      titleSection4: req.body.titleSection4 || "",
+      categoryIdSection4: req.body.categoryIdSection4 || "",
+      titleSection6: req.body.titleSection6 || "",
+      categoryIdSection6: req.body.categoryIdSection6 || "",
+    };
+    if (removeLogo) updateData.logo = "";
+    if (removeFavicon) updateData.favicon = "";
 
-  const filesToUpload = [];
-  if (logoPath) {
-    filesToUpload.push({ field: "logo", path: logoPath, folder: "website-info" });
-  }
-  if (faviconPath) {
-    filesToUpload.push({ field: "favicon", path: faviconPath, folder: "website-info" });
-  }
+    const record = await SettingWebsiteInfo.findOneAndUpdate({}, updateData, { upsert: true, new: true });
 
-  if (filesToUpload.length > 0) {
-    await sendToQueue("media_upload_queue", {
-      model: "SettingWebsiteInfo",
-      id: record.id,
-      files: filesToUpload,
+    const filesToUpload = [];
+    if (logoPath) {
+      filesToUpload.push({ field: "logo", path: logoPath, folder: "website-info" });
+    }
+    if (faviconPath) {
+      filesToUpload.push({ field: "favicon", path: faviconPath, folder: "website-info" });
+    }
+
+    if (filesToUpload.length > 0) {
+      await sendToQueue("media_upload_queue", {
+        model: "SettingWebsiteInfo",
+        id: record.id,
+        files: filesToUpload,
+      });
+    }
+
+    res.json({
+      code: "success",
+      message: filesToUpload.length > 0
+        ? "Thông tin Website đã được cập nhật thành công! Hình ảnh đang được tải lên máy chủ ngầm."
+        : "Thông tin Website đã được cập nhật thành công!",
+    });
+  } catch (error) {
+    console.log(error);
+    res.json({
+      code: "error",
+      message: "Cập nhật thông tin Website thất bại!",
     });
   }
-
-  res.json({
-    code: "success",
-    message: "Thông tin Website đã được cập nhật thành công! Hình ảnh đang được tải lên máy chủ ngầm.",
-  });
 };
 
 module.exports.accountAdminList = async (req, res) => {

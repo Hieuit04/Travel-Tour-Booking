@@ -40,10 +40,10 @@ footer.footer
           i.fa-brands.fa-youtube
     .inner-wrap-3
       .inner-copyright © 2026 28Tech. All rights reserved.
-      a.inner-logo(href="#")
+      a.inner-logo(href="/")
         img(
-          alt=settingWebsiteInfo.nameWebsite
-          src=settingWebsiteInfo.logo
+          alt=(settingWebsiteInfo && settingWebsiteInfo.nameWebsite ? settingWebsiteInfo.nameWebsite : "Logo")
+          src=(settingWebsiteInfo && settingWebsiteInfo.logo ? settingWebsiteInfo.logo : "/client/assets/images/logo.svg")
           )
       .inner-links
         a(href="#") Điều khoản dịch vụ
