@@ -9,6 +9,7 @@ import html
 import json
 import os
 import re
+import sys
 import time
 import unicodedata
 from datetime import datetime, timezone
@@ -23,6 +24,7 @@ from pydantic import BaseModel
 from pymongo import MongoClient
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+sys.stdout.reconfigure(encoding="utf-8")  # console Windows mặc định cp1252, in tiếng Việt sẽ lỗi
 
 MODEL = os.getenv("BLOG_MODEL", "opus")
 # Bài viết do Goose AI viết, xác thực bằng GOOSE_AI_KEY
