@@ -92,7 +92,7 @@ flowchart TB
     subgraph PythonAutomation ["Python 3.12 Automation Services"]
         PriceScraper["🕷 Competitor Price Scraper<br/>(7 Travel Agencies via Selenium/BS4)"]
         BlogGen["🤖 AI Blog Automation<br/>(Goose AI)"]
-        GHActions["⏱ GitHub Actions Scheduled Jobs<br/>(Daily Cron)"]
+        Cron["⏱ Scheduled Jobs<br/>(Daily Cron, Docker)"]
     end
 
     Customer --> ClientRoutes
@@ -114,8 +114,8 @@ flowchart TB
     ClientRoutes --> VNPAY
 
     %% Automation
-    GHActions --> PriceScraper
-    GHActions --> BlogGen
+    Cron --> PriceScraper
+    Cron --> BlogGen
     PriceScraper -->|Store Market Rates| MongoDB
     BlogGen -->|Insert Pending Articles| MongoDB
     AdminRoutes -->|Suggest Pricing| MongoDB
@@ -196,7 +196,7 @@ To ensure optimal HTTP response speeds and prevent request timeouts during high-
 | **Validation & Utilities** | Joi, Moment.js, Slugify, UUID, Crypto-js |
 | **Data Scraping & AI** | Python 3.12, Goose AI, Selenium (Headless Chrome), BeautifulSoup4, Requests |
 | **Architecture Tooling** | Madge (Dependency graph & circular check), Nodemon |
-| **CI/CD & Hosting** | GitHub Actions (Cron Workflows), Render.com |
+| **CI/CD & Hosting** | Docker + cron (scheduled jobs), Render.com |
 
 ---
 
@@ -285,7 +285,6 @@ project-5/
 │   └── media-upload.worker.js     # RabbitMQ media upload background worker
 ├── blog_automation/               # Python AI blog generation pipeline
 ├── price_scraper/                 # Python competitor price crawler
-├── .github/workflows/             # GitHub Actions CI/CD (Daily cron jobs)
 ├── graph.json                     # System dependency graph
 ├── index.js                       # Main application entrypoint
 └── package.json                   # Dependencies, scripts & metadata
@@ -511,7 +510,8 @@ python generate_blog.py
 python generate_blog.py --slug <tour-slug> --dry-run
 ```
 
-### 4. GitHub Actions Automation (`.github/workflows/scheduled-jobs.yml`)
+### 4. Scheduled Jobs (cron + Docker)
+Both jobs run from cron on an always-on Linux server, each in a `python:3.12-slim` Docker container with Chromium, using the repo's latest `main`:
 - Runs **Price Scraper** daily at `02:00` (Vietnam Time).
 - Runs **AI Blog Generator** daily at `06:00` (Vietnam Time).
 
