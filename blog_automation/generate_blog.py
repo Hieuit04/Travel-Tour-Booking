@@ -26,6 +26,9 @@ from pymongo import MongoClient
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 MODEL = os.getenv("BLOG_MODEL", "claude-opus-5")
+# Có GOOSE_AI_KEY thì viết bài qua Goose AI (không cần ANTHROPIC_API_KEY), không có thì gọi thẳng Anthropic
+GOOSE_AI_URL = os.getenv("GOOSE_AI_URL", "https://ai.asilentpond.com/v1/generate")
+GOOSE_AI_KEY = os.getenv("GOOSE_AI_KEY")
 MIN_IMAGES = 4  # ảnh bìa + 3 ảnh trong bài
 
 SYSTEM = """Bạn là biên tập viên du lịch giàu kinh nghiệm, viết blog tiếng Việt cho một website đặt tour.
@@ -143,7 +146,21 @@ def tour_brief(tour: dict, cities: list[str], images: list[str]) -> str:
 Số ảnh có thể chèn: {len(images)} (IMAGE_1 .. IMAGE_{len(images)})."""
 
 
-def write_post(client: anthropic.Anthropic, brief: str) -> BlogPost:
+def write_post_goose(brief: str) -> BlogPost:
+    body = json.dumps({"model": os.getenv("BLOG_MODEL", "opus"), "system": SYSTEM, "schema": BlogPost.model_json_schema(),
+                       "prompt": f"{brief}\n\nHãy viết bài blog cho điểm đến của tour này."}).encode()
+    req = Request(GOOSE_AI_URL, data=body, headers={"Authorization": f"Bearer {GOOSE_AI_KEY}", "Content-Type": "application/json",
+                                                    "User-Agent": "travel-tour-blog/1.0"})  # UA mặc định của Python bị Cloudflare chặn
+    with urlopen(req, timeout=700) as r:
+        data = json.loads(r.read())  # phản hồi có thể bắt đầu bằng dấu cách (giữ kết nối), json bỏ qua được
+    if "error" in data:
+        raise RuntimeError(f"Goose AI: {data['error']}")
+    return BlogPost.model_validate(data["json"])
+
+
+def write_post(client: anthropic.Anthropic | None, brief: str) -> BlogPost:
+    if client is None:
+        return write_post_goose(brief)
     msg = client.messages.parse(
         model=MODEL,
         max_tokens=16000,
@@ -164,7 +181,7 @@ def main():
     args = ap.parse_args()
 
     db = MongoClient(os.environ["DATABASE"]).get_default_database()
-    client = anthropic.Anthropic()
+    client = None if GOOSE_AI_KEY else anthropic.Anthropic()
 
     query = {"deleted": False, "status": "active"}
     if args.slug:
@@ -189,7 +206,7 @@ def main():
         print(f"→ {tour['tourName']}")
         try:
             post = write_post(client, tour_brief(tour, cities, images))
-        except (anthropic.APIError, RuntimeError) as e:
+        except (anthropic.APIError, RuntimeError, OSError) as e:
             print(f"  lỗi, bỏ qua: {e}")
             continue
 
