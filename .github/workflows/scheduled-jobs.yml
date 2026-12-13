@@ -1,4 +1,4 @@
-# Cần repo secrets: DATABASE, ANTHROPIC_API_KEY, CLOUDINARY_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
+# Cần repo secrets: DATABASE, GOOSE_AI_KEY, CLOUDINARY_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
 name: Scheduled jobs
 on:
   schedule:
@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 60
     env:
       DATABASE: ${{ secrets.DATABASE }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      GOOSE_AI_KEY: ${{ secrets.GOOSE_AI_KEY }}
       CLOUDINARY_NAME: ${{ secrets.CLOUDINARY_NAME }}
       CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
       CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
