@@ -285,6 +285,7 @@ project-5/
 │   └── media-upload.worker.js     # RabbitMQ media upload background worker
 ├── blog_automation/               # Python AI blog generation pipeline
 ├── price_scraper/                 # Python competitor price crawler
+├── scheduled_jobs/                # Daily cron jobs (Docker + run.sh)
 ├── graph.json                     # System dependency graph
 ├── index.js                       # Main application entrypoint
 └── package.json                   # Dependencies, scripts & metadata
@@ -511,7 +512,7 @@ python generate_blog.py --slug <tour-slug> --dry-run
 ```
 
 ### 4. Scheduled Jobs (cron + Docker)
-Both jobs run from cron on an always-on Linux server, each in a `python:3.12-slim` Docker container with Chromium, using the repo's latest `main`:
+Both jobs run from cron on an always-on Linux server, each in a Docker container with Chromium, using the repo's latest `main`. Setup and scripts: [`scheduled_jobs/`](scheduled_jobs/README.md).
 - Runs **Price Scraper** daily at `02:00` (Vietnam Time).
 - Runs **AI Blog Generator** daily at `06:00` (Vietnam Time).
 
