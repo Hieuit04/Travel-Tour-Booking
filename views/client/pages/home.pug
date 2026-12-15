@@ -17,8 +17,7 @@ block main
           data-aos-duration="1000" 
           data-aos="fade-up"
           )
-          | Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
-          |   magna aliqua
+          | Tận hưởng những chuyến đi đáng nhớ với lịch trình linh hoạt, dịch vụ chuẩn 5 sao và mức giá ưu đãi nhất dành riêng cho bạn.
         form.inner-form(
           data-aos-delay="600" 
           data-aos-duration="1000" 
@@ -128,8 +127,6 @@ block main
   .section-2
     .container
       .inner-wrap(
-        data-aos-delay="900" 
-        data-aos-duration="1000" 
         data-aos="fade-right"
         )
         .inner-info
@@ -181,12 +178,9 @@ block main
   .section-3
     .container
       h2.box-title(
-        data-aos-duration="1000" 
         data-aos="fade-up"
         ) Khuyến Mại Bùng Nổ - Đánh Tan Nóng Bức
       .inner-wrap(
-        data-aos-delay="300" 
-        data-aos-duration="1000" 
         data-aos="fade-up"
         )
         .swiper.swiperSection3
@@ -222,19 +216,18 @@ block main
     .container
       - const titleSection4 = (settingWebsiteInfo && settingWebsiteInfo.titleSection4) ? settingWebsiteInfo.titleSection4 : (categorySection4 ? categorySection4.categoryName : 'Tour Trong Nước')
       h2.box-title(
-        data-aos-duration="1000" 
+        data-aos-duration="500" 
         data-aos="fade-up"
         ) #{titleSection4}
       .inner-wrap(
         data-aos-delay="300" 
-        data-aos-duration="1000" 
+        data-aos-duration="500" 
         data-aos="fade-up"
         )
         if tourListSection4 && tourListSection4.length > 0
           each item in tourListSection4
             +product-item(item)
       .inner-button(
-        data-aos-duration="1000" 
         data-aos="fade-up"
         )
         if categorySection4
@@ -242,7 +235,6 @@ block main
   // End Section 4
   // Section 5
   .section-5(
-    data-aos-duration="1000" 
     data-aos="fade-up"
     )
     .container
@@ -257,19 +249,18 @@ block main
     .container
       - const titleSection6 = (settingWebsiteInfo && settingWebsiteInfo.titleSection6) ? settingWebsiteInfo.titleSection6 : (categorySection6 ? categorySection6.categoryName : 'Tour Nước Ngoài')
       h2.box-title(
-        data-aos-duration="1000" 
+        data-aos-duration="500" 
         data-aos="fade-up"
         ) #{titleSection6}
       .inner-wrap(
         data-aos-delay="300" 
-        data-aos-duration="1000" 
+        data-aos-duration="500" 
         data-aos="fade-up"
         )
         if tourListSection6 && tourListSection6.length > 0
           each item in tourListSection6
             +product-item(item)
       .inner-button(
-        data-aos-duration="1000" 
         data-aos="fade-up"
         )
         if categorySection6
@@ -277,8 +268,6 @@ block main
   // End Section 6
   // Section 7
   .section-5(
-    data-aos-delay="300" 
-    data-aos-duration="1000" 
     data-aos="fade-up"
     )
     .container
@@ -292,12 +281,9 @@ block main
   .section-8
     .container
       h2.box-title(
-        data-aos-duration="1000" 
         data-aos="fade-up"
         ) Tin Tức Mới
       .inner-wrap(
-        data-aos-delay="300" 
-        data-aos-duration="1000" 
         data-aos="fade-up"
         )
         if blogList && blogList.length > 0

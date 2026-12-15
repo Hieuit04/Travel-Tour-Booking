@@ -48,5 +48,5 @@ app.listen(port, () => {
 }); 
 
 // Khởi động Worker xử lý tải ảnh ngầm song song với server
-const startMediaWorker = require('./workers/media-upload.worker');
-startMediaWorker();
+// const startMediaWorker = require('./workers/media-upload.worker');
+// startMediaWorker();

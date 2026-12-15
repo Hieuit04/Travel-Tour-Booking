@@ -234,6 +234,7 @@
   ],
   "routes/admin/index.route.js": [
     "middlewares/admin/auth.middleware.js",
+    "middlewares/client/setting.midelware.js",
     "routes/admin/account.route.js",
     "routes/admin/blog.route.js",
     "routes/admin/category.route.js",
