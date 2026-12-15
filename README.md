@@ -46,7 +46,7 @@
 
 **Travel Tour Booking** is an enterprise-grade, full-stack travel booking and management web platform developed with **Node.js (Express v5)**, **MongoDB (Mongoose v9)**, and **Pug**. 
 
-The system provides a seamless experience for both tourists booking travel packages and tour operators managing complex inventory, pricing strategies, and content pipelines. It incorporates asynchronous job queues via **RabbitMQ** for non-blocking media uploads to **Cloudinary**, automated competitor price scraping across 7 national travel agencies, intelligent market-rate price suggestions, and autonomous AI-generated travel blogs using **Anthropic Claude**.
+The system provides a seamless experience for both tourists booking travel packages and tour operators managing complex inventory, pricing strategies, and content pipelines. It incorporates asynchronous job queues via **RabbitMQ** for non-blocking media uploads to **Cloudinary**, automated competitor price scraping across 7 national travel agencies, intelligent market-rate price suggestions, and autonomous AI-generated travel blogs using **Goose AI**.
 
 ---
 
@@ -91,8 +91,8 @@ flowchart TB
 
     subgraph PythonAutomation ["Python 3.12 Automation Services"]
         PriceScraper["🕷 Competitor Price Scraper<br/>(7 Travel Agencies via Selenium/BS4)"]
-        BlogGen["🤖 AI Blog Automation<br/>(Anthropic Claude LLM)"]
-        GHActions["⏱ GitHub Actions Scheduled Jobs<br/>(Daily Cron)"]
+        BlogGen["🤖 AI Blog Automation<br/>(Goose AI)"]
+        Cron["⏱ Scheduled Jobs<br/>(Daily Cron, Docker)"]
     end
 
     Customer --> ClientRoutes
@@ -114,8 +114,8 @@ flowchart TB
     ClientRoutes --> VNPAY
 
     %% Automation
-    GHActions --> PriceScraper
-    GHActions --> BlogGen
+    Cron --> PriceScraper
+    Cron --> BlogGen
     PriceScraper -->|Store Market Rates| MongoDB
     BlogGen -->|Insert Pending Articles| MongoDB
     AdminRoutes -->|Suggest Pricing| MongoDB
@@ -175,7 +175,7 @@ To ensure optimal HTTP response speeds and prevent request timeouts during high-
 ---
 
 ### 🤖 AI Travel Blog Automation
-- Located in `blog_automation/`, an automated script leverages the **Anthropic Claude API** to craft comprehensive travel guides for any active tours that lack dedicated blog posts.
+- Located in `blog_automation/`, an automated script uses **Goose AI** (a key-protected AI endpoint) to craft comprehensive travel guides for any active tours that lack dedicated blog posts.
 - Automatically structures history, optimal seasons, day-by-day itineraries, cuisine guides, budget estimates, and FAQs.
 - Embeds tour image galleries and inserts posts as `pending` for editorial review before publishing.
 
@@ -194,9 +194,9 @@ To ensure optimal HTTP response speeds and prevent request timeouts during high-
 | **Payment Gateways** | **ZaloPay API** (HMAC-SHA256, IPN Callback), **VNPAY API** (HMAC-SHA512) |
 | **Mailing Service** | Nodemailer (Gmail SMTP App Password) |
 | **Validation & Utilities** | Joi, Moment.js, Slugify, UUID, Crypto-js |
-| **Data Scraping & AI** | Python 3.12, Anthropic Claude API, Selenium (Headless Chrome), BeautifulSoup4, Requests |
+| **Data Scraping & AI** | Python 3.12, Goose AI, Selenium (Headless Chrome), BeautifulSoup4, Requests |
 | **Architecture Tooling** | Madge (Dependency graph & circular check), Nodemon |
-| **CI/CD & Hosting** | GitHub Actions (Cron Workflows), Render.com |
+| **CI/CD & Hosting** | Docker + cron (scheduled jobs), Render.com |
 
 ---
 
@@ -285,7 +285,7 @@ project-5/
 │   └── media-upload.worker.js     # RabbitMQ media upload background worker
 ├── blog_automation/               # Python AI blog generation pipeline
 ├── price_scraper/                 # Python competitor price crawler
-├── .github/workflows/             # GitHub Actions CI/CD (Daily cron jobs)
+├── scheduled_jobs/                # Daily cron jobs (Docker + run.sh)
 ├── graph.json                     # System dependency graph
 ├── index.js                       # Main application entrypoint
 └── package.json                   # Dependencies, scripts & metadata
@@ -384,9 +384,9 @@ VNPAY_URL="https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"
 # ── Application Domain ────────────────────────────────────────
 DOMAIN_WEBSITE="http://localhost:3000" # Use ngrok URL when testing webhooks locally
 
-# ── AI Blog Automation (Anthropic Claude) ─────────────────────
-ANTHROPIC_API_KEY="sk-ant-api-..."
-BLOG_MODEL="claude-opus-5"
+# ── AI Blog Automation (Goose AI) ─────────────────────────────
+GOOSE_AI_KEY="your_goose_ai_key"
+BLOG_MODEL="opus"
 ```
 
 ---
@@ -511,7 +511,8 @@ python generate_blog.py
 python generate_blog.py --slug <tour-slug> --dry-run
 ```
 
-### 4. GitHub Actions Automation (`.github/workflows/scheduled-jobs.yml`)
+### 4. Scheduled Jobs (cron + Docker)
+Both jobs run from cron on an always-on Linux server, each in a Docker container with Chromium, using the repo's latest `main`. Setup and scripts: [`scheduled_jobs/`](scheduled_jobs/README.md).
 - Runs **Price Scraper** daily at `02:00` (Vietnam Time).
 - Runs **AI Blog Generator** daily at `06:00` (Vietnam Time).
 

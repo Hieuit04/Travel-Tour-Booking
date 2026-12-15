@@ -1,0 +1,3 @@
+# Thêm vào `crontab -e` trên máy chủ (giờ máy chủ là giờ Việt Nam), thay /path/to/repo:
+0 2 * * * /path/to/repo/scheduled_jobs/run.sh scrape
+0 6 * * * /path/to/repo/scheduled_jobs/run.sh blog

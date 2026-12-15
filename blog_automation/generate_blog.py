@@ -9,6 +9,7 @@ import html
 import json
 import os
 import re
+import sys
 import time
 import unicodedata
 from datetime import datetime, timezone
@@ -16,7 +17,6 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-import anthropic
 import markdown
 from bson import ObjectId
 from dotenv import load_dotenv
@@ -24,8 +24,12 @@ from pydantic import BaseModel
 from pymongo import MongoClient
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+sys.stdout.reconfigure(encoding="utf-8")  # console Windows mặc định cp1252, in tiếng Việt sẽ lỗi
 
-MODEL = os.getenv("BLOG_MODEL", "claude-opus-5")
+MODEL = os.getenv("BLOG_MODEL", "opus")
+# Bài viết do Goose AI viết, xác thực bằng GOOSE_AI_KEY
+GOOSE_AI_URL = os.getenv("GOOSE_AI_URL", "https://ai.asilentpond.com/v1/generate")
+GOOSE_AI_KEY = os.getenv("GOOSE_AI_KEY")
 MIN_IMAGES = 4  # ảnh bìa + 3 ảnh trong bài
 
 SYSTEM = """Bạn là biên tập viên du lịch giàu kinh nghiệm, viết blog tiếng Việt cho một website đặt tour.
@@ -143,17 +147,16 @@ def tour_brief(tour: dict, cities: list[str], images: list[str]) -> str:
 Số ảnh có thể chèn: {len(images)} (IMAGE_1 .. IMAGE_{len(images)})."""
 
 
-def write_post(client: anthropic.Anthropic, brief: str) -> BlogPost:
-    msg = client.messages.parse(
-        model=MODEL,
-        max_tokens=16000,
-        system=SYSTEM,
-        messages=[{"role": "user", "content": f"{brief}\n\nHãy viết bài blog cho điểm đến của tour này."}],
-        output_format=BlogPost,
-    )
-    if msg.stop_reason != "end_turn":
-        raise RuntimeError(f"LLM dừng bất thường: {msg.stop_reason}")
-    return msg.parsed_output
+def write_post(brief: str) -> BlogPost:
+    body = json.dumps({"model": MODEL, "system": SYSTEM, "schema": BlogPost.model_json_schema(),
+                       "prompt": f"{brief}\n\nHãy viết bài blog cho điểm đến của tour này."}).encode()
+    req = Request(GOOSE_AI_URL, data=body, headers={"Authorization": f"Bearer {GOOSE_AI_KEY}", "Content-Type": "application/json",
+                                                    "User-Agent": "travel-tour-blog/1.0"})  # UA mặc định của Python bị Cloudflare chặn
+    with urlopen(req, timeout=700) as r:
+        data = json.loads(r.read())  # phản hồi có thể bắt đầu bằng dấu cách (giữ kết nối), json bỏ qua được
+    if "error" in data:
+        raise RuntimeError(f"Goose AI: {data['error']}")
+    return BlogPost.model_validate(data["json"])
 
 
 def main():
@@ -164,7 +167,8 @@ def main():
     args = ap.parse_args()
 
     db = MongoClient(os.environ["DATABASE"]).get_default_database()
-    client = anthropic.Anthropic()
+    if not GOOSE_AI_KEY:
+        raise SystemExit("Thiếu GOOSE_AI_KEY trong .env")
 
     query = {"deleted": False, "status": "active"}
     if args.slug:
@@ -188,8 +192,8 @@ def main():
                 credits.append(credit)
         print(f"→ {tour['tourName']}")
         try:
-            post = write_post(client, tour_brief(tour, cities, images))
-        except (anthropic.APIError, RuntimeError) as e:
+            post = write_post(tour_brief(tour, cities, images))
+        except (RuntimeError, OSError) as e:
             print(f"  lỗi, bỏ qua: {e}")
             continue
 
