@@ -1,4 +1,4 @@
-const { sendToQueue } = require('../../configs/rabbitmq.config');
+const { sendToQueue } = require('../../configs/queue.config');
 const fs = require('fs');
 const Blog = require('../../models/blog.model');
 const Tour = require('../../models/tour.model');

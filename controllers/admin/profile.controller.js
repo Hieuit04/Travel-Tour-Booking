@@ -1,4 +1,4 @@
-const { sendToQueue } = require('../../configs/rabbitmq.config');
+const { sendToQueue } = require('../../configs/queue.config');
 const AccountAdmin = require('../../models/accounts-admin.model');
 const jwt = require('jsonwebtoken');
 

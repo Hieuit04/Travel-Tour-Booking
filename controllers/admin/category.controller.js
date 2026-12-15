@@ -1,4 +1,4 @@
-const { sendToQueue } = require('../../configs/rabbitmq.config');
+const { sendToQueue } = require('../../configs/queue.config');
 const Category = require('../../models/category.model');
 const AccountAdmin = require('../../models/accounts-admin.model');
 const buildCategoryTree = require('../../helpers/categoryTree.helper');

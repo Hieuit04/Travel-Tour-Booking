@@ -4,7 +4,7 @@
   <img src="https://img.shields.io/badge/Node.js-24+-68A063?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js" />
   <img src="https://img.shields.io/badge/Express.js-5.x-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express.js" />
   <img src="https://img.shields.io/badge/MongoDB-Atlas%20%2F%20Mongoose%209-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB" />
-  <img src="https://img.shields.io/badge/RabbitMQ-AMQP%20Worker-FF6600?style=for-the-badge&logo=rabbitmq&logoColor=white" alt="RabbitMQ" />
+  <img src="https://img.shields.io/badge/Media%20Worker-MongoDB%20Queue-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="Media Worker" />
   <img src="https://img.shields.io/badge/Pug-Template%20Engine-A86454?style=for-the-badge&logo=pug&logoColor=white" alt="Pug" />
   <img src="https://img.shields.io/badge/ZaloPay-Sandbox-0068FF?style=for-the-badge" alt="ZaloPay" />
   <img src="https://img.shields.io/badge/VNPAY-Gateway-ED1C24?style=for-the-badge" alt="VNPAY" />
@@ -26,7 +26,7 @@
 - [Key Features](#-key-features)
   - [Client Application](#-client-application)
   - [Admin Management Panel (RBAC)](#-admin-management-panel-rbac)
-  - [Asynchronous Media Worker (RabbitMQ)](#-asynchronous-media-worker-rabbitmq)
+  - [Asynchronous Media Worker (MongoDB Queue)](#-asynchronous-media-worker-mongodb-queue)
   - [Smart Competitor Price Intelligence](#-smart-competitor-price-intelligence)
   - [AI Travel Blog Automation](#-ai-travel-blog-automation)
 - [Tech Stack](#-tech-stack)
@@ -46,13 +46,13 @@
 
 **Travel Tour Booking** is an enterprise-grade, full-stack travel booking and management web platform developed with **Node.js (Express v5)**, **MongoDB (Mongoose v9)**, and **Pug**. 
 
-The system provides a seamless experience for both tourists booking travel packages and tour operators managing complex inventory, pricing strategies, and content pipelines. It incorporates asynchronous job queues via **RabbitMQ** for non-blocking media uploads to **Cloudinary**, automated competitor price scraping across 7 national travel agencies, intelligent market-rate price suggestions, and autonomous AI-generated travel blogs using **Goose AI**.
+The system provides a seamless experience for both tourists booking travel packages and tour operators managing complex inventory, pricing strategies, and content pipelines. It incorporates a self-built job queue on **MongoDB** with a standalone media worker for non-blocking media uploads to **Cloudinary**, automated competitor price scraping across 7 national travel agencies, intelligent market-rate price suggestions, and autonomous AI-generated travel blogs using **Goose AI**.
 
 ---
 
 ## 🏗 System Architecture
 
-The following diagram illustrates the interaction between the Client, Admin Panel, Express Server, RabbitMQ Message Queue, MongoDB, Cloudinary CDN, and the Python automation sub-services:
+The following diagram illustrates the interaction between the Client, Admin Panel, Express Server, the MongoDB job queue, the standalone Media Worker, MongoDB, Cloudinary CDN, and the Python automation sub-services:
 
 ```mermaid
 flowchart TB
@@ -75,8 +75,8 @@ flowchart TB
     end
 
     subgraph QueuePipeline ["Asynchronous Background Queue"]
-        RabbitMQ[("🐰 RabbitMQ (CloudAMQP)<br/>media_upload_queue")]
-        MediaWorker["⚙️ Media Upload Worker<br/>(workers/media-upload.worker.js)"]
+        JobQueue[("📋 MongoDB Job Queue<br/>queue_jobs + GridFS media_uploads")]
+        MediaWorker["⚙️ Media Worker (standalone service)<br/>(media_worker/index.js)"]
     end
 
     subgraph Storage ["Database & CDN"]
@@ -104,10 +104,10 @@ flowchart TB
 
     %% Upload Flow
     AdminRoutes -->|1. Fast Save to Disk| MulterLocal
-    MulterLocal -->|2. Enqueue Task| RabbitMQ
-    RabbitMQ -->|3. Consume & Prefetch 1| MediaWorker
+    MulterLocal -->|2. Enqueue Job + Image to GridFS| JobQueue
+    JobQueue -->|3. Claim Job One by One| MediaWorker
     MediaWorker -->|4. Upload Assets| Cloudinary
-    MediaWorker -->|5. Update Model & Delete Temp| MongoDB
+    MediaWorker -->|5. Update Model & Delete GridFS Files| MongoDB
 
     %% Payments
     ClientRoutes --> ZaloPay
@@ -157,11 +157,11 @@ flowchart TB
 
 ---
 
-### ⚡ Asynchronous Media Worker (RabbitMQ)
+### ⚡ Asynchronous Media Worker (MongoDB Queue)
 To ensure optimal HTTP response speeds and prevent request timeouts during high-resolution image uploads:
 1. File uploads are temporarily written to disk via `Multer`.
-2. The controller immediately responds to the user while publishing a lightweight task message to **RabbitMQ** (`media_upload_queue` / `media_upload_queue_dev`).
-3. The background worker (`workers/media-upload.worker.js`) consumes tasks one-by-one (`prefetch(1)`), streams media to **Cloudinary**, updates the respective MongoDB document, and cleans up local temporary files.
+2. The controller (`configs/queue.config.js`) copies the images into **GridFS**, deletes the temp files, adds a job to the `queue_jobs` collection (`media_upload_queue` / `media_upload_queue_dev`) and responds to the user right away.
+3. The media worker (`media_worker/`) is a separate service that never talks to the web server: it claims jobs one by one (atomic `findOneAndUpdate`, so several workers never take the same job), streams the images from GridFS to **Cloudinary**, updates the MongoDB document, then deletes the GridFS files. Failed jobs stay in `queue_jobs` with `status: "failed"` and the error; a job left `processing` by a crashed worker is picked up again after 10 minutes (up to 3 tries).
 
 ---
 
@@ -187,7 +187,7 @@ To ensure optimal HTTP response speeds and prevent request timeouts during high-
 |---|---|
 | **Runtime & Framework** | Node.js (v24+), Express.js (v5.x) |
 | **Database & ODM** | MongoDB Atlas, Mongoose (v9.x) |
-| **Message Queue** | RabbitMQ (CloudAMQP / AMQP 0-9-1) via `amqplib` |
+| **Job Queue** | Self-built on MongoDB (`queue_jobs` collection + GridFS), no broker needed |
 | **View Template Engine** | Pug (v3.x) with custom helpers & responsive CSS/JS |
 | **Media & Storage** | Cloudinary API, Multer (disk storage temporary buffer) |
 | **Authentication & Security** | JWT (`jsonwebtoken`), `bcryptjs`, Google OAuth (`google-auth-library`), `cookie-parser` |
@@ -209,7 +209,7 @@ project-5/
 ├── configs/                       # Configuration modules
 │   ├── database.config.js         # MongoDB connection & Super Admin seeder
 │   ├── google.config.js           # Google OAuth 2.0 client
-│   ├── rabbitmq.config.js         # RabbitMQ connection & queue resolution
+│   ├── queue.config.js            # MongoDB job queue: enqueue media jobs (GridFS)
 │   └── variable.config.js         # Global permissions, status lists, payment methods
 ├── controllers/
 │   ├── admin/                     # 11 Admin Controllers
@@ -246,7 +246,7 @@ project-5/
 │   ├── permission.helper.js       # In-controller permission verification
 │   ├── priceSuggest.helper.js     # Market price median & quartile recommendation algorithm
 │   ├── tour.helper.js             # Tour pricing formatting & discount processing
-│   ├── upload-disk.helper.js      # Multer temporary disk storage for RabbitMQ pipeline
+│   ├── upload-disk.helper.js      # Multer temporary disk storage for the media queue
 │   └── validate.helper.js         # Input validation helpers
 ├── middlewares/                   # Request processing middlewares
 │   ├── admin/
@@ -281,8 +281,7 @@ project-5/
 │   └── client/                    # Client layouts, pages & partials
 ├── public/                        # Static assets (CSS, JS, images, icons)
 ├── validates/                     # Joi schema validations
-├── workers/
-│   └── media-upload.worker.js     # RabbitMQ media upload background worker
+├── media_worker/                  # Standalone media worker service (own package.json + Dockerfile)
 ├── blog_automation/               # Python AI blog generation pipeline
 ├── price_scraper/                 # Python competitor price crawler
 ├── scheduled_jobs/                # Daily cron jobs (Docker + run.sh)
@@ -298,7 +297,6 @@ project-5/
 ### Prerequisites
 - **Node.js**: v20.x or v24+
 - **MongoDB**: Local MongoDB or MongoDB Atlas URI
-- **RabbitMQ**: Local RabbitMQ broker or CloudAMQP instance
 - **Python**: v3.10+ (optional, required only for scraper and AI blog generator)
 
 ### 1. Clone Repository
@@ -320,15 +318,13 @@ cp .env.example .env
 Open `.env` and fill in your actual credentials (refer to the [Environment Variables](#-environment-variables) section below).
 
 ### 4. Run Application
-You can start the web server and background worker together:
+The web server and the media worker are separate processes; run both:
 
 ```bash
-# Start development server with auto-reload (worker runs embedded automatically)
+# Web server with auto-reload
 npm start
-```
 
-Or run the media worker as an independent microservice in a dedicated process:
-```bash
+# Media worker (uploads images to Cloudinary), in a second terminal
 npm run worker:media
 ```
 
@@ -366,9 +362,9 @@ CLOUDINARY_NAME="your_cloud_name"
 CLOUDINARY_API_KEY="your_api_key"
 CLOUDINARY_API_SECRET="your_api_secret"
 
-# ── RabbitMQ Message Broker ───────────────────────────────────
-RABBITMQ_URL="amqp://localhost:5672" # Or amqps://... CloudAMQP URL
-RABBITMQ_MEDIA_QUEUE="media_upload_queue_dev"
+# ── Media Queue (optional) ────────────────────────────────────
+# Defaults to media_upload_queue in production, media_upload_queue_dev otherwise
+# MEDIA_QUEUE="media_upload_queue_dev"
 
 # ── ZaloPay Gateway ───────────────────────────────────────────
 ZALOPAY_APPID="2554"
@@ -480,12 +476,17 @@ Administrators can customize fine-grained permissions per role from `/admin/sett
 
 ## 🤖 Background Workers & Automation
 
-### 1. Media Worker (`workers/media-upload.worker.js`)
+### 1. Media Worker (`media_worker/`)
+A standalone service: it only needs `DATABASE` and the `CLOUDINARY_*` variables, not the web server or its disk.
 ```bash
-# Start standalone media worker
+# From the repo (uses the root node_modules)
 npm run worker:media
+
+# Or as its own container, on any machine
+docker build -t travel-media-worker media_worker
+docker run -d --restart unless-stopped --env-file .env travel-media-worker
 ```
-Listens to RabbitMQ, retrieves uploaded images from local disk, uploads to Cloudinary CDN, updates MongoDB records, and deletes local temporary files.
+Takes jobs from the MongoDB queue, uploads the images from GridFS to Cloudinary CDN, updates MongoDB records, and deletes the GridFS files.
 
 ### 2. Competitor Price Scraper (`price_scraper/`)
 ```bash

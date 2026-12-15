@@ -1,0 +1,14 @@
+{
+  "name": "travel-media-worker",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "cloudinary": "1.41.3",
+    "dotenv": "^17.4.2",
+    "mongodb": "^7.5.0"
+  }
+}

@@ -1,4 +1,4 @@
-const { sendToQueue } = require('../../configs/rabbitmq.config');
+const { sendToQueue } = require('../../configs/queue.config');
 const SettingWebsiteInfo = require('../../models/setting-website-info.model');
 const { permissionList } = require('../../configs/variable.config');
 const bcrypt = require('bcryptjs');

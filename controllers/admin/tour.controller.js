@@ -10,7 +10,7 @@ const buildCategoryTree = require('../../helpers/categoryTree.helper');
 const categoryFilter = require('../../helpers/categoryFilter.helper');
 const slugify = require('slugify')
 const {checkPermission} = require('../../helpers/permission.helper');
-const { sendToQueue } = require('../../configs/rabbitmq.config');
+const { sendToQueue } = require('../../configs/queue.config');
 
 
 module.exports.list = async (req, res) => {
@@ -248,7 +248,7 @@ module.exports.createPost = async (req, res) => {
     const newRecord = new Tour(req.body);
     await newRecord.save();
 
-    // 3. Nếu có ảnh, bắn thông điệp vào RabbitMQ để Worker đa năng xử lý upload ngầm
+    // 3. Nếu có ảnh, thêm job vào hàng đợi để media_worker xử lý upload ngầm
     if (avatarPath || imagePaths.length > 0) {
       const mediaFiles = [];
       if (avatarPath) {
@@ -385,7 +385,7 @@ module.exports.editPatch = async (req, res) => {
 
     await Tour.findByIdAndUpdate(id, req.body);
 
-    // Bắn thông điệp vào RabbitMQ nếu có ảnh mới
+    // Thêm job vào hàng đợi nếu có ảnh mới
     if (avatarPath || imagePaths.length > 0) {
       const mediaFiles = [];
       if (avatarPath) {
