@@ -116,7 +116,7 @@ module.exports.createPost = async (req, res) => {
         req.body.position = 1;
       }
     }
-    const avatarPath = req.file ? req.file.path : null;
+    const avatarPath = req.file ? req.file.id : null;
     req.body.avatar = "";
     req.body.createdBy = res.locals.account.id;
     const newRecord = new Category(req.body);
@@ -125,7 +125,7 @@ module.exports.createPost = async (req, res) => {
       await sendToQueue("media_upload_queue", {
         model: "Category",
         id: newRecord.id,
-        files: [{ field: "avatar", path: avatarPath, folder: "categories" }],
+        files: [{ field: "avatar", fileId: avatarPath, folder: "categories" }],
       });
     }
 
@@ -195,7 +195,7 @@ module.exports.editPatch = async (req, res) => {
         req.body.position = 1;
       }
     }
-    const avatarPath = req.file ? req.file.path : null;
+    const avatarPath = req.file ? req.file.id : null;
     delete req.body.avatar; // giữ avatar cũ trên DB trong lúc chờ upload
     req.body.updatedBy = res.locals.account.id;
     await Category.updateOne({
@@ -206,7 +206,7 @@ module.exports.editPatch = async (req, res) => {
       await sendToQueue("media_upload_queue", {
         model: "Category",
         id: id,
-        files: [{ field: "avatar", path: avatarPath, folder: "categories" }],
+        files: [{ field: "avatar", fileId: avatarPath, folder: "categories" }],
       });
     }
 

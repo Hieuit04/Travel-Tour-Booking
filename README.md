@@ -65,7 +65,7 @@ flowchart TB
         ClientRoutes["Client Routes & Controllers<br/>(11 Modules)"]
         AdminRoutes["Admin Routes & Controllers<br/>(11 Modules)"]
         Middlewares["Auth, RBAC, Settings & Category Middlewares"]
-        MulterLocal["Multer Disk Storage<br/>(Temporary Uploads)"]
+        MulterLocal["Multer → GridFS Storage<br/>(streamed, no local files)"]
     end
 
     subgraph AuthLayer ["Authentication & Verification"]
@@ -103,8 +103,8 @@ flowchart TB
     Middlewares --> MongoDB
 
     %% Upload Flow
-    AdminRoutes -->|1. Fast Save to Disk| MulterLocal
-    MulterLocal -->|2. Enqueue Job + Image to GridFS| JobQueue
+    AdminRoutes -->|1. Stream Images to GridFS| MulterLocal
+    MulterLocal -->|2. Enqueue Job| JobQueue
     JobQueue -->|3. Claim Job One by One| MediaWorker
     MediaWorker -->|4. Upload Assets| Cloudinary
     MediaWorker -->|5. Update Model & Delete GridFS Files| MongoDB
@@ -159,9 +159,9 @@ flowchart TB
 
 ### ⚡ Asynchronous Media Worker (MongoDB Queue)
 To ensure optimal HTTP response speeds and prevent request timeouts during high-resolution image uploads:
-1. File uploads are temporarily written to disk via `Multer`.
-2. The controller (`configs/queue.config.js`) copies the images into **GridFS**, deletes the temp files, adds a job to the `queue_jobs` collection (`media_upload_queue` / `media_upload_queue_dev`) and responds to the user right away.
-3. The media worker (`media_worker/`) is a separate service that never talks to the web server: it claims jobs one by one (atomic `findOneAndUpdate`, so several workers never take the same job), streams the images from GridFS to **Cloudinary**, updates the MongoDB document, then deletes the GridFS files. Failed jobs stay in `queue_jobs` with `status: "failed"` and the error; a job left `processing` by a crashed worker is picked up again after 10 minutes (up to 3 tries).
+1. `Multer` streams each image straight into MongoDB **GridFS** while the browser is still sending it (`helpers/upload-gridfs.helper.js`); the web server keeps no files.
+2. The controller (`configs/queue.config.js`) adds a job to the `queue_jobs` collection (`media_upload_queue` / `media_upload_queue_dev`) and responds to the user right away.
+3. The media worker (`media_worker/`) is a separate service that never talks to the web server: it claims jobs one by one (atomic `findOneAndUpdate`, so several workers never take the same job), streams the images from GridFS to **Cloudinary**, updates the MongoDB document, then deletes the GridFS files (images no job points to are cleaned up after an hour). Failed jobs stay in `queue_jobs` with `status: "failed"` and the error; a job left `processing` by a crashed worker is picked up again after 10 minutes (up to 3 tries).
 
 ---
 
@@ -189,7 +189,7 @@ To ensure optimal HTTP response speeds and prevent request timeouts during high-
 | **Database & ODM** | MongoDB Atlas, Mongoose (v9.x) |
 | **Job Queue** | Self-built on MongoDB (`queue_jobs` collection + GridFS), no broker needed |
 | **View Template Engine** | Pug (v3.x) with custom helpers & responsive CSS/JS |
-| **Media & Storage** | Cloudinary API, Multer (disk storage temporary buffer) |
+| **Media & Storage** | Cloudinary API, Multer (streamed into MongoDB GridFS until the media worker uploads) |
 | **Authentication & Security** | JWT (`jsonwebtoken`), `bcryptjs`, Google OAuth (`google-auth-library`), `cookie-parser` |
 | **Payment Gateways** | **ZaloPay API** (HMAC-SHA256, IPN Callback), **VNPAY API** (HMAC-SHA512) |
 | **Mailing Service** | Nodemailer (Gmail SMTP App Password) |
@@ -246,7 +246,7 @@ project-5/
 │   ├── permission.helper.js       # In-controller permission verification
 │   ├── priceSuggest.helper.js     # Market price median & quartile recommendation algorithm
 │   ├── tour.helper.js             # Tour pricing formatting & discount processing
-│   ├── upload-disk.helper.js      # Multer temporary disk storage for the media queue
+│   ├── upload-gridfs.helper.js    # Multer storage that streams uploads into GridFS
 │   └── validate.helper.js         # Input validation helpers
 ├── middlewares/                   # Request processing middlewares
 │   ├── admin/

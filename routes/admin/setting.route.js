@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const settingController = require('../../controllers/admin/setting.controller');
-const { uploadDisk } = require('../../helpers/upload-disk.helper');
+const { uploadGridFS } = require('../../helpers/upload-gridfs.helper');
 const {checkPermission} = require('../../middlewares/admin/permission.middleware');
 
 
@@ -14,7 +14,7 @@ router.get('/account-admin/create', settingController.accountAdminCreate);
 router.post(
   '/account-admin/create',
   checkPermission("account-admin-create"),
-  uploadDisk.single('avatar'),
+  uploadGridFS.single('avatar'),
   settingController.accountAdminCreatePost
 );
 
@@ -23,7 +23,7 @@ router.get('/account-admin/edit/:id', settingController.accountAdminEdit);
 router.patch(
   '/account-admin/edit/:id',
   checkPermission("account-admin-edit"),
-  uploadDisk.single("avatar"),
+  uploadGridFS.single("avatar"),
   settingController.accountAdminEditPatch
 );
 
@@ -54,7 +54,7 @@ router.get('/role/create', settingController.roleCreate);
 router.patch(
   '/website-info',
   checkPermission("website-info-edit"),
-  uploadDisk.fields([
+  uploadGridFS.fields([
     { name: 'logo', maxCount: 1 },
     { name: 'favicon', maxCount: 1 }
   ]),

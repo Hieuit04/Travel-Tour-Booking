@@ -31,8 +31,8 @@ module.exports.websiteInfo = async (req, res) => {
 
 module.exports.websiteInfoPatch = async (req, res) => {
   try {
-    const logoPath = (req.files && req.files.logo && req.files.logo.length > 0) ? req.files.logo[0].path : null;
-    const faviconPath = (req.files && req.files.favicon && req.files.favicon.length > 0) ? req.files.favicon[0].path : null;
+    const logoPath = (req.files && req.files.logo && req.files.logo.length > 0) ? req.files.logo[0].id : null;
+    const faviconPath = (req.files && req.files.favicon && req.files.favicon.length > 0) ? req.files.favicon[0].id : null;
 
     const removeLogo = req.body.removeLogo === "1" && !logoPath;
     const removeFavicon = req.body.removeFavicon === "1" && !faviconPath;
@@ -54,10 +54,10 @@ module.exports.websiteInfoPatch = async (req, res) => {
 
     const filesToUpload = [];
     if (logoPath) {
-      filesToUpload.push({ field: "logo", path: logoPath, folder: "website-info" });
+      filesToUpload.push({ field: "logo", fileId: logoPath, folder: "website-info" });
     }
     if (faviconPath) {
-      filesToUpload.push({ field: "favicon", path: faviconPath, folder: "website-info" });
+      filesToUpload.push({ field: "favicon", fileId: faviconPath, folder: "website-info" });
     }
 
     if (filesToUpload.length > 0) {
@@ -195,7 +195,7 @@ module.exports.accountAdminCreatePost = async (req, res) => {
     }
     const salt = await bcrypt.genSalt(10); // Tạo chuỗi ngẫu nhiên 10 ký tự 
     req.body.passWord = await bcrypt.hash(req.body.passWord, salt); // Hash mật khẩu
-    const avatarPath = req.file ? req.file.path : null;
+    const avatarPath = req.file ? req.file.id : null;
     req.body.avatar = "";
     req.body.createdBy = res.locals.account.id;
     const newRecord = new AccountAdmin(req.body);
@@ -205,7 +205,7 @@ module.exports.accountAdminCreatePost = async (req, res) => {
       await sendToQueue("media_upload_queue", {
         model: "AccountAdmin",
         id: newRecord.id,
-        files: [{ field: "avatar", path: avatarPath, folder: "accounts-admin" }],
+        files: [{ field: "avatar", fileId: avatarPath, folder: "accounts-admin" }],
       });
     }
 
@@ -294,7 +294,7 @@ module.exports.accountAdminEditPatch = async (req, res) => {
         return;
       }
     }
-    const avatarPath = req.file ? req.file.path : null;
+    const avatarPath = req.file ? req.file.id : null;
     delete req.body.avatar;
     req.body.updatedBy = res.locals.account.id;
 
@@ -304,7 +304,7 @@ module.exports.accountAdminEditPatch = async (req, res) => {
       await sendToQueue("media_upload_queue", {
         model: "AccountAdmin",
         id: id,
-        files: [{ field: "avatar", path: avatarPath, folder: "accounts-admin" }],
+        files: [{ field: "avatar", fileId: avatarPath, folder: "accounts-admin" }],
       });
     }
 

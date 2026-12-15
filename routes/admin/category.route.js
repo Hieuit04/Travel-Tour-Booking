@@ -5,7 +5,7 @@ const categoryValidate = require('../../validates/admin/category.validate');
 const {checkPermission} = require('../../middlewares/admin/permission.middleware');
 
 
-const { uploadDisk } = require('../../helpers/upload-disk.helper');
+const { uploadGridFS } = require('../../helpers/upload-gridfs.helper');
 
 
 
@@ -16,7 +16,7 @@ router.get('/create', categoryController.create);
 router.post(
   '/create',
   checkPermission("category-create"),
-  uploadDisk.single("avatar"),
+  uploadGridFS.single("avatar"),
   categoryValidate.categoryCreatePost, 
   categoryController.createPost
 );
@@ -26,7 +26,7 @@ router.get('/edit/:id', categoryController.edit);
 router.patch(
   '/edit/:id',
   checkPermission("category-edit"),
-  uploadDisk.single("avatar"),
+  uploadGridFS.single("avatar"),
   categoryValidate.categoryCreatePost, 
   categoryController.editPatch
 );

@@ -5,7 +5,7 @@ const {checkPermission} = require('../../middlewares/admin/permission.middleware
 const settingMidelware = require('../../middlewares/client/setting.midelware');
 const categoryMidelware = require('../../middlewares/client/category.midelware');
 
-const { uploadDisk } = require('../../helpers/upload-disk.helper');
+const { uploadGridFS } = require('../../helpers/upload-gridfs.helper');
 
 router.get('/list', blogController.list);
 
@@ -14,7 +14,7 @@ router.get('/edit/:id', blogController.edit);
 router.patch(
   '/edit/:id',
   checkPermission("blog-edit"),
-  uploadDisk.single("avatar"),
+  uploadGridFS.single("avatar"),
   blogController.editPatch
 );
 

@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const tourController = require('../../controllers/admin/tour.controller');
-const { uploadDisk } = require('../../helpers/upload-disk.helper');
+const { uploadGridFS } = require('../../helpers/upload-gridfs.helper');
 const { checkPermission } = require('../../middlewares/admin/permission.middleware');
 
 
@@ -13,7 +13,7 @@ router.get('/price-suggest', tourController.priceSuggest);
 router.post(
   '/create',
   checkPermission("tour-create"),
-  uploadDisk.fields([
+  uploadGridFS.fields([
     { name: "avatar", maxCount: 1 },
     { name: "images", maxCount: 15 } 
   ]),
@@ -27,7 +27,7 @@ router.get(
 router.patch(
   '/edit/:id',
   checkPermission("tour-edit"),
-  uploadDisk.fields([
+  uploadGridFS.fields([
     { name: "avatar", maxCount: 1 },
     { name: "images", maxCount: 15 }
   ]),

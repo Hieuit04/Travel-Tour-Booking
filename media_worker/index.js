@@ -83,6 +83,17 @@ const processJob = async (db, bucket, jobs, job) => {
   await Promise.all(job.files.flatMap((item) => item.fileIds).map((fileId) => bucket.delete(fileId).catch(() => {})));
 };
 
+// Ảnh đã vào GridFS nhưng không có job nào (vd. controller lỗi sau khi upload) sẽ bị xóa sau ORPHAN_MS để không đầy DB
+const ORPHAN_MS = 60 * 60 * 1000;
+const sweepOrphans = async (db, bucket, jobs) => {
+  const inUse = await jobs.distinct('files.fileIds', { status: { $in: ['pending', 'processing'] } });
+  const orphans = await db.collection(`${MEDIA_BUCKET}.files`)
+    .find({ uploadDate: { $lt: new Date(Date.now() - ORPHAN_MS) }, _id: { $nin: inUse } }, { projection: { _id: 1 } })
+    .toArray();
+  await Promise.all(orphans.map((f) => bucket.delete(f._id).catch(() => {})));
+  if (orphans.length) console.log(`[Media Worker] Đã xóa ${orphans.length} ảnh mồ côi trong GridFS`);
+};
+
 const main = async () => {
   const client = await MongoClient.connect(process.env.DATABASE);
   const db = client.db();
@@ -96,9 +107,14 @@ const main = async () => {
   process.on('SIGTERM', stop);
   process.on('SIGINT', stop);
 
+  let lastSweep = 0;
   while (!stopping) {
     let job = null;
     try {
+      if (Date.now() - lastSweep > ORPHAN_MS) {
+        lastSweep = Date.now();
+        await sweepOrphans(db, bucket, jobs);
+      }
       job = await claimJob(jobs);
     } catch (error) {
       console.error('[Media Worker] Lỗi đọc hàng đợi:', error.message);

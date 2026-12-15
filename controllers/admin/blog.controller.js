@@ -173,7 +173,7 @@ module.exports.editPatch = async (req, res) => {
       content: content,
       updatedBy: res.locals.account.id
     };
-    const avatarPath = req.file ? req.file.path : null;
+    const avatarPath = req.file ? req.file.id : null;
     let message = "Đã lưu nháp bài viết!";
     if (action == "publish") {
       dataUpdate.status = "active";
@@ -197,7 +197,7 @@ module.exports.editPatch = async (req, res) => {
         await sendToQueue("media_upload_queue", {
           model: "Blog",
           id: blogDetail.id,
-          files: [{ field: "avatar", path: avatarPath, folder: "blogs" }],
+          files: [{ field: "avatar", fileId: avatarPath, folder: "blogs" }],
         });
       } catch (error) {
         fs.unlink(avatarPath, () => {});

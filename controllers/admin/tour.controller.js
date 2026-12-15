@@ -214,13 +214,13 @@ module.exports.createPost = async (req, res) => {
         req.body.position = 1;
       }
     }
-    // 1. Lấy đường dẫn file tạm đã được Multer DiskStorage lưu vào uploads/
+    // 1. Lấy id ảnh đã được Multer ghi thẳng vào GridFS
     const avatarPath = (req.files && req.files.avatar && req.files.avatar.length > 0) 
-      ? req.files.avatar[0].path 
+      ? req.files.avatar[0].id 
       : null;
 
     const imagePaths = (req.files && req.files.images && req.files.images.length > 0) 
-      ? req.files.images.map(file => file.path) 
+      ? req.files.images.map(file => file.id) 
       : [];
 
     // 2. Tạm thời để trống ảnh trên DB; nếu có ảnh cần upload thì đặt status = 'processing'
@@ -254,7 +254,7 @@ module.exports.createPost = async (req, res) => {
       if (avatarPath) {
         mediaFiles.push({
           field: "avatar",
-          path: avatarPath,
+          fileId: avatarPath,
           folder: "tours/avatar",
           isArray: false,
         });
@@ -262,7 +262,7 @@ module.exports.createPost = async (req, res) => {
       if (imagePaths && imagePaths.length > 0) {
         mediaFiles.push({
           field: "images",
-          paths: imagePaths,
+          fileIds: imagePaths,
           folder: "tours/gallery",
           isArray: true,
         });
@@ -346,13 +346,13 @@ module.exports.editPatch = async (req, res) => {
         req.body.position = 1;
       }
     }
-    // 1. Lấy đường dẫn file tạm đã được Multer DiskStorage lưu vào uploads/
+    // 1. Lấy id ảnh đã được Multer ghi thẳng vào GridFS
     const avatarPath = (req.files && req.files.avatar && req.files.avatar.length > 0) 
-      ? req.files.avatar[0].path 
+      ? req.files.avatar[0].id 
       : null;
 
     const imagePaths = (req.files && req.files.images && req.files.images.length > 0) 
-      ? req.files.images.map(file => file.path) 
+      ? req.files.images.map(file => file.id) 
       : [];
 
     // Nếu không upload avatar mới thì giữ nguyên avatar cũ
@@ -391,7 +391,7 @@ module.exports.editPatch = async (req, res) => {
       if (avatarPath) {
         mediaFiles.push({
           field: "avatar",
-          path: avatarPath,
+          fileId: avatarPath,
           folder: "tours/avatar",
           isArray: false,
         });
@@ -399,7 +399,7 @@ module.exports.editPatch = async (req, res) => {
       if (imagePaths && imagePaths.length > 0) {
         mediaFiles.push({
           field: "images",
-          paths: imagePaths,
+          fileIds: imagePaths,
           folder: "tours/gallery",
           isArray: true,
         });

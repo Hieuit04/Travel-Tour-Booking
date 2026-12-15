@@ -1,9 +1,7 @@
-const fs = require('fs');
-const path = require('path');
 const mongoose = require('mongoose');
 
 // Hàng đợi tự viết trên MongoDB thay cho RabbitMQ: mỗi job là 1 document trong collection `queue_jobs`.
-// Ảnh tạm được chép vào GridFS nên media_worker (service riêng, máy khác cũng được) vẫn đọc được, không cần chung ổ đĩa với web.
+// Ảnh đã được helpers/upload-gridfs.helper.js ghi thẳng vào GridFS nên media_worker (service riêng, máy khác cũng được) đọc được, web không lưu file nào.
 const JOBS_COLLECTION = 'queue_jobs';
 const MEDIA_BUCKET = 'media_uploads';
 
@@ -19,46 +17,18 @@ const resolveQueueName = (name) => {
   return name;
 };
 
-const saveToGridFS = (bucket, filePath) => new Promise((resolve, reject) => {
-  const upload = bucket.openUploadStream(path.basename(filePath));
-  fs.createReadStream(filePath)
-    .on('error', reject)
-    .pipe(upload)
-    .on('error', reject)
-    .on('finish', () => resolve(upload.id));
-});
-
-const safeDeleteFile = (filePath) => {
-  try {
-    fs.unlinkSync(filePath);
-  } catch (err) {
-    console.error(`[Queue] Không thể xóa file tạm ${filePath}:`, err.message);
-  }
-};
-
-// data: { model, id, files: [{ field, folder, path } | { field, folder, isArray: true, paths }], statusSuccess?, statusFail? }
+// data: { model, id, files: [{ field, folder, fileId } | { field, folder, isArray: true, fileIds }], statusSuccess?, statusFail? }
 const sendToQueue = async (queueName, data) => {
-  const db = mongoose.connection.db;
-  const bucket = new mongoose.mongo.GridFSBucket(db, { bucketName: MEDIA_BUCKET });
-  const savedIds = [];
-  const tempPaths = [];
-
   try {
-    const files = [];
-    for (const item of data.files || []) {
-      const paths = (item.isArray ? item.paths || [] : [item.path]).filter((p) => p && fs.existsSync(p));
-      const fileIds = [];
-      for (const p of paths) {
-        const fileId = await saveToGridFS(bucket, p);
-        fileIds.push(fileId);
-        savedIds.push(fileId);
-        tempPaths.push(p);
-      }
-      files.push({ field: item.field, folder: item.folder || 'general', isArray: !!item.isArray, fileIds });
-    }
+    const files = (data.files || []).map((item) => ({
+      field: item.field,
+      folder: item.folder || 'general',
+      isArray: !!item.isArray,
+      fileIds: (item.isArray ? item.fileIds || [] : [item.fileId]).filter(Boolean),
+    }));
 
     const actualQueue = resolveQueueName(queueName);
-    await db.collection(JOBS_COLLECTION).insertOne({
+    await mongoose.connection.db.collection(JOBS_COLLECTION).insertOne({
       queue: actualQueue,
       status: 'pending',
       attempts: 0,
@@ -71,18 +41,15 @@ const sendToQueue = async (queueName, data) => {
       createdAt: new Date(),
     });
     console.log(`[Queue] Đã thêm job vào queue: ${actualQueue}`);
+    return true;
   } catch (error) {
     console.error('[Queue] Thêm job thất bại:', error.message);
-    await Promise.all(savedIds.map((id) => bucket.delete(id).catch(() => {})));
     throw error;
   }
-
-  // Ảnh đã nằm trong GridFS, xóa file tạm trên ổ đĩa của web
-  tempPaths.forEach(safeDeleteFile);
-  return true;
 };
 
 module.exports = {
   sendToQueue,
   MEDIA_QUEUE,
+  MEDIA_BUCKET,
 };

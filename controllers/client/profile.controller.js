@@ -66,7 +66,7 @@ module.exports.editPatch = async (req, res) => {
       }
 
       // Handle avatar file upload if provided
-      const avatarPath = req.file ? req.file.path : null;
+      const avatarPath = req.file ? req.file.id : null;
       const updateData = {
         fullName: req.body.fullName ? req.body.fullName.trim() : account.fullName,
         email: req.body.email ? req.body.email.trim() : account.email,
@@ -80,7 +80,7 @@ module.exports.editPatch = async (req, res) => {
         await sendToQueue("media_upload_queue", {
           model: "AccountClient",
           id: id,
-          files: [{ field: "avatar", path: avatarPath, folder: "accounts-client" }],
+          files: [{ field: "avatar", fileId: avatarPath, folder: "accounts-client" }],
         });
       }
 

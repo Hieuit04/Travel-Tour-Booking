@@ -44,7 +44,7 @@ module.exports.editPatch = async (req, res) => {
       }
     }
     
-    const avatarPath = req.file ? req.file.path : null;
+    const avatarPath = req.file ? req.file.id : null;
     delete req.body.avatar;
     req.body.updatedBy = id;
 
@@ -54,7 +54,7 @@ module.exports.editPatch = async (req, res) => {
       await sendToQueue("media_upload_queue", {
         model: "AccountAdmin",
         id: id,
-        files: [{ field: "avatar", path: avatarPath, folder: "accounts-admin" }],
+        files: [{ field: "avatar", fileId: avatarPath, folder: "accounts-admin" }],
       });
     }
 
