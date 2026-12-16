@@ -74,7 +74,7 @@ module.exports.list = async (req, res) => {
     }
 
     res.render('admin/pages/promotion-list', {
-      pageTitle: 'Quản lý khuyến mãi',
+      pageTitle: 'Quản lý chiến dịch ưu đãi',
       promotionList: promotionList,
       pagination: pagination
     });
@@ -92,7 +92,7 @@ module.exports.create = async (req, res) => {
     const accountList = await AccountAdmin.find({});
 
     res.render('admin/pages/promotion-create', {
-      pageTitle: 'Tạo khuyến mãi',
+      pageTitle: 'Tạo chiến dịch ưu đãi',
       categoryTree: categoryTree,
       accountList: accountList,
     });
@@ -165,7 +165,6 @@ module.exports.getTours = async (req, res) => {
 };
 
 // [POST] /admin/promotion/create
-
 module.exports.createPost = async (req, res) => {
   try {
     if (!checkPermission(res, 'promotion-create')) return;
@@ -205,7 +204,7 @@ module.exports.createPost = async (req, res) => {
     });
 
     await newPromotion.save();
-    res.json({ code: 'success', message: 'Tạo khuyến mãi thành công!' });
+    res.json({ code: 'success', message: 'Tạo chiến dịch ưu đãi thành công!' });
   } catch (error) {
     console.log('===> LỖI PROMOTION CREATE POST:', error);
     res.json({ code: 'error', message: 'Dữ liệu không hợp lệ!' });
@@ -241,7 +240,7 @@ module.exports.edit = async (req, res) => {
     const accountList = await AccountAdmin.find({});
 
     res.render('admin/pages/promotion-edit', {
-      pageTitle: 'Sửa khuyến mãi',
+      pageTitle: 'Sửa chiến dịch ưu đãi',
       promotionDetail: promotionDetail,
       tourList: tourList,
       productMap: productMap,
@@ -295,7 +294,7 @@ module.exports.editPatch = async (req, res) => {
       updatedBy: res.locals.account.id,
     });
 
-    res.json({ code: 'success', message: 'Cập nhật khuyến mãi thành công!' });
+    res.json({ code: 'success', message: 'Cập nhật chiến dịch ưu đãi thành công!' });
   } catch (error) {
     console.log('===> LỖI PROMOTION EDIT PATCH:', error);
     res.json({ code: 'error', message: 'Dữ liệu không hợp lệ!' });
@@ -312,7 +311,7 @@ module.exports.deletePatch = async (req, res) => {
       deletedBy: res.locals.account.id,
       deletedAt: new Date(),
     });
-    res.json({ code: 'success', message: 'Xoá khuyến mãi thành công!' });
+    res.json({ code: 'success', message: 'Xoá chiến dịch ưu đãi thành công!' });
   } catch (error) {
     res.json({ code: 'error', message: 'Dữ liệu không hợp lệ!' });
   }
@@ -329,7 +328,7 @@ module.exports.changeMultiPatch = async (req, res) => {
       case 'inactive':
         if (!checkPermission(res, 'promotion-edit')) return;
         await Promotion.updateMany({ _id: { $in: listId } }, { status: option, updatedBy: adminId });
-        res.json({ code: 'success', message: 'Cập nhật khuyến mãi thành công!' });
+        res.json({ code: 'success', message: 'Cập nhật chiến dịch ưu đãi thành công!' });
         break;
       case 'delete':
         if (!checkPermission(res, 'promotion-delete')) return;
@@ -338,7 +337,7 @@ module.exports.changeMultiPatch = async (req, res) => {
           deletedBy: adminId,
           deletedAt: Date.now(),
         });
-        res.json({ code: 'success', message: 'Xoá khuyến mãi thành công!' });
+        res.json({ code: 'success', message: 'Xoá chiến dịch ưu đãi thành công!' });
         break;
       default:
         res.json({ code: 'error', message: 'Hành động không hợp lệ!' });

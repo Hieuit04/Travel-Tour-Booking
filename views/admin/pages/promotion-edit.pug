@@ -2,14 +2,14 @@ extends ../layouts/default.pug
 include ../mixins/select-tree.pug
 
 block main
-  h1.box-title Sửa khuyến mãi
+  h1.box-title Sửa chiến dịch ưu đãi
 
-  //- Section 8 - Thông tin khuyến mãi + Tour đã chọn
+  //- Section 8 - Thông tin chiến dịch ưu đãi + Tour đã chọn
   .section-8
     form(id="promotion-edit-form")
       input(type="hidden" name="id" value=promotionDetail.id)
       .inner-group
-        label(for="promotionName") Tên khuyến mãi
+        label(for="promotionName") Tên chiến dịch ưu đãi
         input(type="text" name="promotionName" id="promotionName" value=promotionDetail.promotionName)
       .inner-group
         label(for="status") Trạng thái

@@ -4283,3 +4283,72 @@ button {
     gap: 15px;
   }
 }
+
+/* Section 404 */
+.section-404 {
+  padding: 60px 0;
+}
+
+.section-404 .inner-wrap {
+  background-color: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 14px;
+  padding: 70px 20px;
+  text-align: center;
+}
+
+.section-404 .inner-image {
+  width: 390px;
+  max-width: 100%;
+  height: auto;
+  margin-bottom: 45px;
+}
+
+.section-404 .inner-text {
+  font-weight: 700;
+  font-size: 28px;
+  color: var(--color-text);
+  margin-bottom: 28px;
+}
+
+.section-404 .inner-link {
+  display: inline-block;
+  background-color: var(--color-main);
+  opacity: 0.9;
+  border-radius: 8px;
+  padding: 14px 48px;
+  font-weight: 700;
+  font-size: 16px;
+  color: #fff;
+  transition: opacity 0.2s;
+}
+
+.section-404 .inner-link:hover {
+  opacity: 1;
+}
+
+@media (max-width: 576px) {
+  .section-404 {
+    padding: 40px 0;
+  }
+
+  .section-404 .inner-wrap {
+    padding: 40px 16px;
+  }
+
+  .section-404 .inner-image {
+    width: 220px;
+    margin-bottom: 28px;
+  }
+
+  .section-404 .inner-text {
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+
+  .section-404 .inner-link {
+    padding: 12px 32px;
+    font-size: 15px;
+  }
+}
+/* End Section 404 */

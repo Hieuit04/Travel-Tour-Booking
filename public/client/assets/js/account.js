@@ -308,10 +308,9 @@ if (resetPasswordForm) {
 // End Validate reset password form
 
 // Validate login with google
-async function handleGoogleCredential(response) {
+async function handleGoogleTokenResponse(response) {
   try {
-    const googleIdToken = response.credential;
-    if (!googleIdToken) {
+    if (response.error || !response.access_token) {
       notyf.error("Không nhận được thông tin xác thực từ Google!");
       return;
     }
@@ -321,7 +320,7 @@ async function handleGoogleCredential(response) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        credential: googleIdToken
+        accessToken: response.access_token
       })
     });
 
@@ -350,30 +349,31 @@ async function handleGoogleCredential(response) {
 }
 // End validate login with google
 
-// Render nút đăng nhập Google
-const googleSigninOverlay = document.querySelector('.google-signin');
-if (googleSigninOverlay) {
-  const initGoogleButton = () => {
-    google.accounts.id.initialize({
-      client_id: googleSigninOverlay.getAttribute('data-client-id'),
-      callback: handleGoogleCredential,
-      auto_select: false,
-    });
-    google.accounts.id.renderButton(googleSigninOverlay, {
-      type: "standard",
-      text: "signin_with",
-      theme: "outline",
-      size: "large",
-      width: "100%",
-    });
+// Đăng nhập Google bằng OAuth 2.0 Token Client (nút cố định)
+const googleLoginBtn = document.querySelector('.inner-button-google');
+if (googleLoginBtn) {
+  let tokenClient = null;
+  const getTokenClient = () => {
+    if (!tokenClient && window.google && google.accounts && google.accounts.oauth2) {
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: googleLoginBtn.getAttribute('data-client-id'),
+        scope: 'openid email profile',
+        callback: handleGoogleTokenResponse,
+      });
+    }
+    return tokenClient;
   };
-  if (window.google && google.accounts && google.accounts.id) {
-    initGoogleButton();
-  } else {
-    window.onGoogleLibraryLoad = initGoogleButton;
-  }
+
+  googleLoginBtn.addEventListener('click', () => {
+    const client = getTokenClient();
+    if (!client) {
+      notyf.error("Thư viện Google chưa sẵn sàng, vui lòng thử lại!");
+      return;
+    }
+    client.requestAccessToken();
+  });
 }
-// End render nút đăng nhập Google
+// End đăng nhập Google
 
 // Validate completeRegister form
 const completeRegisterForm = document.querySelector('.form-account #complete-register-form')

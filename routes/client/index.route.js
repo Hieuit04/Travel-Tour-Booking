@@ -34,4 +34,10 @@ router.use('/blog', getAccount, blogRouters);
 // router.use('/order', orderRouters);
 router.use('/', homeRouters);
 
+router.use(getAccount, (req, res) => {
+  res.status(404).render('client/pages/error-404', {
+    pageTitle: 'Trang không tồn tại',
+  });
+});
+
 module.exports = router;

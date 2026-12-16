@@ -44,7 +44,7 @@ module.exports.loginPost = async (req, res) => {
                 email: existAccount.email,
             },
             process.env.JWT_SECRET,
-            { expiresIn: rememberPassword ? '7y' : '1h' } // Nếu nhớ mật khẩu thì token tồn tại 7 ngày, ngược lại 1 giờ
+            { expiresIn: rememberPassword ? '7d' : '1h' } // Nếu nhớ mật khẩu thì token tồn tại 7 ngày, ngược lại 1 giờ
         );
         res.cookie("token", token, {
             maxAge: rememberPassword ? 7 * 24 * 60 * 60 * 1000 : 1 * 60 * 60 * 1000, // Nếu nhớ mật khẩu thì cookie tồn tại 7 ngày, ngược lại 1 giờ
@@ -470,21 +470,36 @@ module.exports.resetPasswordPost = async(req, res) =>{
 
 module.exports.googleLoginPost = async(req, res) => {
     try{
-        const {credential} = req.body;
-        // Kiểm tra credential
-        if(!credential){
+        const { accessToken, credential } = req.body;
+        if(!accessToken && !credential){
             return res.status(400).json({
                 code: "error",
                 message: "Không nhận được thông tin xác thực từ Google!"
             });
         }
-        // Xác thực Google ID Token
-        const ticket = await googleClient.verifyIdToken({
-            idToken: credential,
-            audience: process.env.GOOGLE_CLIENT_ID
-        });
-        // Lấy thông tin user từ Google
-        const payload = ticket.getPayload();
+        let payload;
+        if(accessToken){
+            // Xác thực Google Access Token qua UserInfo API
+            const userinfoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+                headers: {
+                    Authorization: `Bearer ${accessToken}`
+                }
+            });
+            if(!userinfoRes.ok){
+                return res.status(401).json({
+                    code: "error",
+                    message: "Đăng nhập bằng Google thất bại!"
+                });
+            }
+            payload = await userinfoRes.json();
+        } else {
+            // Xác thực Google ID Token
+            const ticket = await googleClient.verifyIdToken({
+                idToken: credential,
+                audience: process.env.GOOGLE_CLIENT_ID
+            });
+            payload = ticket.getPayload();
+        }
         const{
             sub: googleId,
             email,

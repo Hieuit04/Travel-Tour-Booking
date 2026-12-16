@@ -44,7 +44,10 @@ block main
     .inner-social
       .inner-social-title
         span Hoặc
-      .google-signin(data-client-id=googleClientId)
+      .inner-google-wrap
+        button.inner-button-google(type="button" data-client-id=googleClientId)
+          img(src="/client/assets/images/icon-logo-google.svg" alt="Google")
+          span Đăng nhập bằng Google
     .inner-more
       span Bạn chưa có tài khoản?
       a(href="/account/register") Tạo tài khoản
