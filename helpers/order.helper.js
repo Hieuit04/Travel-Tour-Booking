@@ -41,16 +41,11 @@ const releaseOrderStock = async (order) => {
   if (result.modifiedCount) await releaseStock(order.items);
 };
 
-// Trả về false nếu đơn cần mở lại nhưng tour không còn đủ chỗ
+// Trả về false nếu đơn đã hủy: đơn hủy là trạng thái cuối, không được đổi lại
 const syncOrderStock = async (order, status) => {
   if (!status || status === order.status) return true;
-  if (status === "cancel") {
-    await releaseOrderStock(order);
-    return true;
-  }
-  if (order.status !== "cancel") return true;
-  if (await reserveStock(order.items)) return false;
-  await Order.updateOne({ _id: order._id }, { stockReserved: true });
+  if (order.status === "cancel") return false;
+  if (status === "cancel") await releaseOrderStock(order);
   return true;
 };
 

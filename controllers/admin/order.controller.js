@@ -105,13 +105,14 @@ module.exports.editPatch = async (req, res) => {
     }
     
     const order = await Order.findById(id);
-    if (!(await syncOrderStock(order, req.body.status))) {
+    if (!order || order.status === "cancel") {
       res.json({
         code: "error",
-        message: "Tour không còn đủ chỗ để mở lại đơn hàng",
+        message: "Đơn hàng đã hủy, không thể chỉnh sửa",
       });
       return;
     }
+    await syncOrderStock(order, req.body.status);
 
     await Order.findByIdAndUpdate(id, {
       ...req.body,
@@ -191,7 +192,7 @@ module.exports.changeMultiPatch = async (req, res) => {
       res.json({
         code: "success",
         message: updatedIds.length < orders.length
-          ? `Đã cập nhật ${updatedIds.length}/${orders.length} đơn, các đơn còn lại không đủ chỗ để mở lại`
+          ? `Đã cập nhật ${updatedIds.length}/${orders.length} đơn, các đơn đã hủy không thể đổi trạng thái`
           : "Cập nhật trạng thái thành công"
       });
     } else if (option === "delete") {

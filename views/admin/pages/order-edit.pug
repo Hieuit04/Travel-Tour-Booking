@@ -5,6 +5,7 @@ block main
     h1.box-title Đơn hàng: #{orderDetail.code}
 
     //- Section 8
+    - var isCancelled = orderDetail.status === "cancel"
     .section-8
       form(id="order-edit-form" data-api=`/${pathAdmin}/order/edit/${orderDetail.id}`)
         .inner-group
@@ -19,7 +20,7 @@ block main
           textarea(name="note" id="note" readonly) #{orderDetail.note}
         .inner-group
           label(for="paymentMethod") Phương thức thanh toán
-          select(name="paymentMethod" id="paymentMethod")
+          select(name="paymentMethod" id="paymentMethod" disabled=isCancelled)
             each item in paymentMethodList
               option(value=item.value selected=(orderDetail.paymentMethod === item.value)) #{item.label}
         .inner-group
@@ -30,7 +31,7 @@ block main
           input(type="text" id="orderDate" value=moment(orderDetail.createdAt).format('HH:mm - DD/MM/YYYY') readonly disabled)
         .inner-group
           label(for="status") Trạng thái
-          select(name="status" id="status")
+          select(name="status" id="status" disabled=isCancelled)
             each item in orderStatusList
               option(value=item.value selected=(orderDetail.status === item.value)) #{item.label}
         .inner-group
@@ -58,7 +59,10 @@ block main
             div Giảm: #{orderDetail.discount.toLocaleString("vi-VN")}đ
             div Thanh toán: <span class="text-red">#{orderDetail.total.toLocaleString("vi-VN")}đ</span>
         .inner-group.inner-two-col.text-center
-          button.btn-create(type="submit") Cập nhật
+          if isCancelled
+            div.text-red Đơn hàng đã bị hủy, không thể chỉnh sửa
+          else
+            button.btn-create(type="submit") Cập nhật
       .inner-link
         a(href=`/${pathAdmin}/order/list`) Quay lại danh sách
     //- End Section 8
