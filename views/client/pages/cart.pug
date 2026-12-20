@@ -11,14 +11,14 @@ block main
             | Quay lại mua hàng
             i.fa-solid.fa-angle-right
         .inner-tour-list(cart-list)
-        .inner-coupon
-          form#couponForm(action="")
-            input#coupon(
-              placeholder="Nhập mã giảm giá" 
-              type="text" 
-              name="coupon"
-              )
-            button Dùng Mã
+        //- .inner-coupon
+        //-   form#couponForm(action="")
+        //-     input#coupon(
+        //-       placeholder="Nhập mã giảm giá" 
+        //-       type="text" 
+        //-       name="coupon"
+        //-       )
+        //-     button Dùng Mã
         .inner-price-list
           .inner-item
             .inner-label Tổng tiền:     
@@ -84,19 +84,19 @@ block main
               type="radio"
               )
             label(for="") VN Pay
-          .inner-item
-            input#paymentMethodBank(
-              value="bank" 
-              name="paymentMethod" 
-              type="radio"
-              )
-            label(for="") Chuyển khoản ngân hàng
-        .inner-bank
-          .inner-title Thông tin chuyển khoản
-          .inner-text
-            div Ngân hàng : Vietcombank
-            div Tên tài khoản: Le Van A
-            div STK: 0123456789
+        //-   .inner-item
+        //-     input#paymentMethodBank(
+        //-       value="bank" 
+        //-       name="paymentMethod" 
+        //-       type="radio"
+        //-       )
+        //-     label(for="") Chuyển khoản ngân hàng
+        //- .inner-bank
+        //-   .inner-title Thông tin chuyển khoản
+        //-   .inner-text
+        //-     div Ngân hàng : Vietcombank
+        //-     div Tên tài khoản: Le Van A
+        //-     div STK: 0123456789
         .inner-button
           button ĐẶT TOUR
   // End Section 12

@@ -57,10 +57,12 @@ module.exports.list = async (req, res) => {
   }
   // Danh sách tỉnh thành
   const cityList = await City.find({})
+  const cityListVN = cityList.filter((c) => c.country === "vietnam");
   // end Danh sách tỉnh thành
   res.render('client/pages/search', {
     pageTitle: 'Kết quả tìm kiếm',
     tourList: tourList,
-    cityList: cityList
+    cityList: cityList,
+    cityListVN: cityListVN,
   });
 }

@@ -19,7 +19,7 @@ block main
               label.inner-label(for="") Điểm đi
               select(name="locationFrom")
                 option(value="") -- Chọn điểm đi --
-                each city in cityList
+                each city in cityListVN
                   option(value=city._id) #{city.name}
             .inner-group
               label.inner-label(for="") Điểm đến
