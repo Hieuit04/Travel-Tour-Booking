@@ -50,7 +50,7 @@ module.exports.loginPost = async (req, res) => {
             maxAge: rememberPassword ? 7 * 24 * 60 * 60 * 1000 : 1 * 60 * 60 * 1000, // Nếu nhớ mật khẩu thì cookie tồn tại 7 ngày, ngược lại 1 giờ
             httpOnly: true,
             secure: true, 
-            sameSite: "strict", // Ngăn chặn CSRF
+            sameSite: "lax", // Ngăn chặn CSRF
         })
         res.json({
             code: "success",
@@ -410,7 +410,7 @@ module.exports.otpVerificationPost = async(req, res) =>{
                 maxAge: (24 * 60 * 60 * 1000), // 7 ngày nếu remember true 1 ngày nếu false
                 httpOnly: true, // Chỉ gửi cookie qua HTTP
                 secure: true, // Chỉ sử dụng khi HTTPS
-                sameSite: 'strict' // Chỉ gửi cookie cho trang web gốc
+                sameSite: 'lax' // Chỉ gửi cookie cho trang web gốc
             })
 
             res.json({
@@ -536,7 +536,7 @@ module.exports.googleLoginPost = async(req, res) => {
                 maxAge: 10 * 60 * 1000,
                 httpOnly: true,
                 secure: true, 
-                sameSite: "strict", // Ngăn chặn CSRF
+                sameSite: "lax", // Ngăn chặn CSRF
             })
             return res.json({
                 code: "complete-register",
@@ -571,7 +571,7 @@ module.exports.googleLoginPost = async(req, res) => {
             maxAge: 1 * 60 * 60 * 1000,
             httpOnly: true,
             secure: true, 
-            sameSite: "strict", // Ngăn chặn CSRF
+            sameSite: "lax", // Ngăn chặn CSRF
         })
         res.json({
             code: "success",

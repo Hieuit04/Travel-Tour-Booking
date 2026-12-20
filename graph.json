@@ -5,7 +5,7 @@
     "models/role.model.js"
   ],
   "configs/google.config.js": [],
-  "configs/rabbitmq.config.js": [],
+  "configs/queue.config.js": [],
   "configs/variable.config.js": [],
   "controllers/admin/account.controller.js": [
     "helpers/generate.helper.js",
@@ -14,14 +14,14 @@
     "models/forgot-password.model.js"
   ],
   "controllers/admin/blog.controller.js": [
-    "configs/rabbitmq.config.js",
+    "configs/queue.config.js",
     "configs/variable.config.js",
     "helpers/permission.helper.js",
     "models/blog.model.js",
     "models/tour.model.js"
   ],
   "controllers/admin/category.controller.js": [
-    "configs/rabbitmq.config.js",
+    "configs/queue.config.js",
     "helpers/categoryTree.helper.js",
     "helpers/permission.helper.js",
     "models/accounts-admin.model.js",
@@ -44,7 +44,7 @@
     "models/order.model.js"
   ],
   "controllers/admin/profile.controller.js": [
-    "configs/rabbitmq.config.js",
+    "configs/queue.config.js",
     "models/accounts-admin.model.js"
   ],
   "controllers/admin/promotion.controller.js": [
@@ -57,7 +57,7 @@
     "models/tour.model.js"
   ],
   "controllers/admin/setting.controller.js": [
-    "configs/rabbitmq.config.js",
+    "configs/queue.config.js",
     "configs/variable.config.js",
     "helpers/categoryTree.helper.js",
     "helpers/permission.helper.js",
@@ -67,7 +67,7 @@
     "models/setting-website-info.model.js"
   ],
   "controllers/admin/tour.controller.js": [
-    "configs/rabbitmq.config.js",
+    "configs/queue.config.js",
     "helpers/categoryFilter.helper.js",
     "helpers/categoryTree.helper.js",
     "helpers/permission.helper.js",
@@ -137,7 +137,7 @@
     "models/tour.model.js"
   ],
   "controllers/client/profile.controller.js": [
-    "configs/rabbitmq.config.js",
+    "configs/queue.config.js",
     "models/accounts-clients.model.js"
   ],
   "controllers/client/search.controller.js": [
@@ -164,15 +164,15 @@
   "helpers/permission.helper.js": [],
   "helpers/priceSuggest.helper.js": [],
   "helpers/tour.helper.js": [],
-  "helpers/upload-disk.helper.js": [],
+  "helpers/upload-gridfs.helper.js": [
+    "configs/queue.config.js"
+  ],
   "helpers/validate.helper.js": [],
   "index.js": [
     "configs/database.config.js",
-    "configs/rabbitmq.config.js",
     "configs/variable.config.js",
     "routes/admin/index.route.js",
-    "routes/client/index.route.js",
-    "workers/media-upload.worker.js"
+    "routes/client/index.route.js"
   ],
   "middlewares/admin/auth.middleware.js": [
     "configs/variable.config.js",
@@ -214,14 +214,14 @@
   ],
   "routes/admin/blog.route.js": [
     "controllers/admin/blog.controller.js",
-    "helpers/upload-disk.helper.js",
+    "helpers/upload-gridfs.helper.js",
     "middlewares/admin/permission.middleware.js",
     "middlewares/client/category.midelware.js",
     "middlewares/client/setting.midelware.js"
   ],
   "routes/admin/category.route.js": [
     "controllers/admin/category.controller.js",
-    "helpers/upload-disk.helper.js",
+    "helpers/upload-gridfs.helper.js",
     "middlewares/admin/permission.middleware.js",
     "validates/admin/category.validate.js"
   ],
@@ -253,7 +253,7 @@
   ],
   "routes/admin/profile.route.js": [
     "controllers/admin/profile.controller.js",
-    "helpers/upload-disk.helper.js"
+    "helpers/upload-gridfs.helper.js"
   ],
   "routes/admin/promotion.route.js": [
     "controllers/admin/promotion.controller.js",
@@ -261,12 +261,12 @@
   ],
   "routes/admin/setting.route.js": [
     "controllers/admin/setting.controller.js",
-    "helpers/upload-disk.helper.js",
+    "helpers/upload-gridfs.helper.js",
     "middlewares/admin/permission.middleware.js"
   ],
   "routes/admin/tour.route.js": [
     "controllers/admin/tour.controller.js",
-    "helpers/upload-disk.helper.js",
+    "helpers/upload-gridfs.helper.js",
     "middlewares/admin/permission.middleware.js"
   ],
   "routes/admin/user.route.js": [
@@ -317,7 +317,7 @@
   ],
   "routes/client/profile.route.js": [
     "controllers/client/profile.controller.js",
-    "helpers/upload-disk.helper.js"
+    "helpers/upload-gridfs.helper.js"
   ],
   "routes/client/search.route.js": [
     "controllers/client/search.controller.js"
@@ -327,14 +327,5 @@
   ],
   "validates/admin/account.validate.js": [],
   "validates/admin/category.validate.js": [],
-  "validates/client/account.validate.js": [],
-  "workers/media-upload.worker.js": [
-    "configs/rabbitmq.config.js",
-    "models/accounts-admin.model.js",
-    "models/accounts-clients.model.js",
-    "models/blog.model.js",
-    "models/category.model.js",
-    "models/setting-website-info.model.js",
-    "models/tour.model.js"
-  ]
+  "validates/client/account.validate.js": []
 }
