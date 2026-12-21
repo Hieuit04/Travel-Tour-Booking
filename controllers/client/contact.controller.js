@@ -1,4 +1,7 @@
 const Contact = require('../../models/contact.model');
+const variableConfig = require('../../configs/variable.config');
+const { createAdminNotification } = require('../../helpers/notification.helper');
+
 module.exports.create = async (req, res) => {
   try {
     const { email } = req.body;
@@ -12,6 +15,14 @@ module.exports.create = async (req, res) => {
     }
     const newContact = new Contact({ email: email });
     await newContact.save();
+
+    await createAdminNotification({
+      title: 'Đăng ký liên hệ mới',
+      message: `Email ${email} vừa đăng ký nhận thông tin liên hệ`,
+      type: 'contact',
+      link: `/${variableConfig.pathAdmin}/contact/list`,
+    });
+
     res.json({
       code: 'success',
       message: 'Cảm ơn bạn đã đăng ký!',

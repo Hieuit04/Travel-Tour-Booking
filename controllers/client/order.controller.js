@@ -10,6 +10,7 @@ const moment = require('moment');
 const variableConfig = require('../../configs/variable.config');
 const { callbackPromise } = require('nodemailer/lib/shared');
 const { reserveStock, releaseStock, validQuantities, itemAmount, findCouponDiscount } = require('../../helpers/order.helper');
+const { createAdminNotification } = require('../../helpers/notification.helper');
 
 // Thanh toán lỗi: quay về trang đơn hàng, nơi có nút thanh toán lại
 const orderUrl = ({ orderCode, phone }) => `/order/success?orderCode=${encodeURIComponent(orderCode)}&phone=${encodeURIComponent(phone)}`;
@@ -144,6 +145,13 @@ module.exports.createPost = async (req, res) => {
       stockReserved: true,
     });
     await order.save();
+
+    await createAdminNotification({
+      title: 'Đơn đặt tour mới',
+      message: `${fullName} (${phone}) vừa đặt đơn ${code} (${(subTotal - discount).toLocaleString('vi-VN')}đ)`,
+      type: 'order',
+      link: `/${variableConfig.pathAdmin}/order/edit/${order.id}`,
+    });
 
     // Xoá các tour đã đặt khỏi giỏ hàng trong DB
     if (res.locals.account) {
@@ -280,7 +288,7 @@ module.exports.paymentZalopayResultPost = async (req, res) => {
       // merchant cập nhật trạng thái cho đơn hàng
       let dataJson = JSON.parse(dataStr, config.key2);
       const [orderCode, phone] = dataJson.app_user.split("-");
-      const order = await Order.updateOne({
+      const paidOrder = await Order.findOneAndUpdate({
         code: orderCode,
         phone: phone,
         deleted: false,
@@ -288,7 +296,18 @@ module.exports.paymentZalopayResultPost = async (req, res) => {
       }, {
         status: "paid",
         paidAt: new Date(),
+      }, {
+        new: true,
       });
+
+      if (paidOrder) {
+        await createAdminNotification({
+          title: 'Thanh toán ZaloPay thành công',
+          message: `Đơn ${paidOrder.code} của ${paidOrder.fullName} đã thanh toán ${(paidOrder.total || 0).toLocaleString('vi-VN')}đ`,
+          type: 'payment',
+          link: `/${variableConfig.pathAdmin}/order/edit/${paidOrder.id}`,
+        });
+      }
 
       result.return_code = 1;
       result.return_message = "success";
@@ -414,7 +433,7 @@ module.exports.paymentVnpayResult = async (req, res) => {
     // Kiem tra xem du lieu trong db co hop le hay khong va thong bao ket qua
     const [orderCode, phone] = vnp_Params['vnp_TxnRef'].split('-');
     if (vnp_Params['vnp_ResponseCode'] === '00' && vnp_Params['vnp_TransactionStatus'] === '00') {
-      await Order.updateOne({
+      const paidOrder = await Order.findOneAndUpdate({
         code: orderCode,
         phone: phone,
         deleted: false,
@@ -422,7 +441,18 @@ module.exports.paymentVnpayResult = async (req, res) => {
       }, {
         status: "paid",
         paidAt: new Date(),
+      }, {
+        new: true,
       });
+
+      if (paidOrder) {
+        await createAdminNotification({
+          title: 'Thanh toán VNPay thành công',
+          message: `Đơn ${paidOrder.code} của ${paidOrder.fullName} đã thanh toán ${(paidOrder.total || 0).toLocaleString('vi-VN')}đ`,
+          type: 'payment',
+          link: `/${variableConfig.pathAdmin}/order/edit/${paidOrder.id}`,
+        });
+      }
 
       res.redirect(`${process.env.DOMAIN_WEBSITE}/order/success?orderCode=${orderCode}&phone=${phone}`);
     } else {
