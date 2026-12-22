@@ -63,7 +63,7 @@ module.exports.list = async (req, res) => {
     .skip(skip)
     .limit(limit)
     .sort({
-      position: "desc"
+      position: -1
     })
     ;
   for (const item of categoryList) {

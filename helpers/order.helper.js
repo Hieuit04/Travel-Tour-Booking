@@ -2,11 +2,11 @@ const Order = require('../models/order.model');
 const Tour = require('../models/tour.model');
 const Promotion = require('../models/promotion.model');
 
-const seats = (item) => [
-  ["stockAdult", item.quantityAdult],
-  ["stockChildren", item.quantityChildren],
-  ["stockBaby", item.quantityBaby],
-].filter(([, quantity]) => quantity > 0);
+  const seats = (item) => [
+    ["stockAdult", item.quantityAdult],
+    ["stockChildren", item.quantityChildren],
+    ["stockBaby", item.quantityBaby],
+  ].filter(([, quantity]) => quantity > 0);
 
 const releaseStock = (items) => Promise.all(items.map(item => Tour.updateOne(
   { _id: item.tourId },
@@ -44,16 +44,15 @@ const releaseOrderStock = async (order) => {
 // Trả về false nếu đơn đã hủy: đơn hủy là trạng thái cuối, không được đổi lại
 const syncOrderStock = async (order, status) => {
   if (!status || status === order.status) return true;
-  if (order.status === "cancel") return false;
-  if (status === "cancel") await releaseOrderStock(order);
+  if (order.status === "cancel" || order.status === "done") return false;
+  if (status === "cancel") {
+    if (order.status === "paid") return false; 
+    await releaseOrderStock(order);
+  }
   return true;
 };
 
-// Đơn đã hoàn thành thì tour đã đi, không cần trả chỗ
-const releaseDeletedOrders = async (ids) => {
-  const orders = await Order.find({ _id: { $in: ids }, status: { $ne: "done" } });
-  for (const order of orders) await releaseOrderStock(order);
-};
+
 
 const isCount = (value) => Number.isInteger(value) && value >= 0;
 const validQuantities = (item) => Number.isInteger(item.quantityAdult) && item.quantityAdult >= 1
@@ -92,7 +91,6 @@ module.exports = {
   releaseStock,
   releaseOrderStock,
   syncOrderStock,
-  releaseDeletedOrders,
   validQuantities,
   itemAmount,
   couponDiscount,

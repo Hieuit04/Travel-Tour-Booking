@@ -6,6 +6,8 @@ block main
 
     //- Section 8
     - var isCancelled = orderDetail.status === "cancel"
+    - var isDone = orderDetail.status === "done"
+    - var isPaid = orderDetail.status === "paid"
     .section-8
       form(id="order-edit-form" data-api=`/${pathAdmin}/order/edit/${orderDetail.id}`)
         .inner-group
@@ -20,7 +22,7 @@ block main
           textarea(name="note" id="note" readonly) #{orderDetail.note}
         .inner-group
           label(for="paymentMethod") Phương thức thanh toán
-          select(name="paymentMethod" id="paymentMethod" disabled=isCancelled)
+          select(name="paymentMethod" id="paymentMethod" disabled=isCancelled || isDone || isPaid)
             each item in paymentMethodList
               option(value=item.value selected=(orderDetail.paymentMethod === item.value)) #{item.label}
         .inner-group
@@ -31,9 +33,22 @@ block main
           input(type="text" id="orderDate" value=moment(orderDetail.createdAt).format('HH:mm - DD/MM/YYYY') readonly disabled)
         .inner-group
           label(for="status") Trạng thái
-          select(name="status" id="status" disabled=isCancelled)
+          -
+            const allowedNextMap = {
+              initial: ["initial", "confirmed", "paid", "cancel"],
+              confirmed: ["confirmed", "paid", "cancel"],
+              paid: ["paid", "done"],
+              done: ["done"],
+              cancel: ["cancel"]
+            };
+            const allowedNext = allowedNextMap[orderDetail.status] || [];
+          select(name="status" id="status" disabled=(isCancelled || isDone))
             each item in orderStatusList
-              option(value=item.value selected=(orderDetail.status === item.value)) #{item.label}
+              option(
+                value=item.value
+                selected=(orderDetail.status === item.value)
+                disabled=(!allowedNext.includes(item.value))
+              ) #{item.label}
         .inner-group
           label(for="") Danh sách tour
           .tour-list.inner-large
@@ -61,6 +76,8 @@ block main
         .inner-group.inner-two-col.text-center
           if isCancelled
             div.text-red Đơn hàng đã bị hủy, không thể chỉnh sửa
+          else if isDone
+            div.text-green Đơn hàng đã hoàn thành, không thể chỉnh sửa
           else
             button.btn-create(type="submit") Cập nhật
       .inner-link

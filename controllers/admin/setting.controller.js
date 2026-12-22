@@ -459,9 +459,6 @@ module.exports.accountAdminChangePasswordPatch = async (req, res) => {
 }
 
 
-
-
-
 module.exports.roleList = async (req, res) => {
   const find = {
     deleted: false,
@@ -518,6 +515,30 @@ module.exports.roleCreate = (req, res) => {
 module.exports.roleCreatePost = async (req, res) => {
   try {
     req.body.createdBy = res.locals.account.id;
+    await Role.findOne({
+      roleName: req.body.roleName,
+      deleted: false,
+    }).then((existingRole) => {
+      if (existingRole) {
+        res.json({
+          code: "error",
+          message: "Tên nhóm quyền đã tồn tại!",
+        });
+        return;
+      }
+    });
+    await Role.findOne({
+      rolePermissions: req.body.rolePermissions,
+      deleted: false,
+    }).then((existingRole) => {
+      if (existingRole) {
+        res.json({
+          code: "error",
+          message: "Nhóm quyền đã tồn tại!",
+        });
+        return;
+      }
+    });
     const newRecord = new Role(req.body);
     await newRecord.save();
     res.json({

@@ -3,7 +3,7 @@ const AccountAdmin = require('../../models/accounts-admin.model');
 const moment = require('moment');
 const variableConfig = require('../../configs/variable.config');
 const { checkPermission } = require('../../helpers/permission.helper');
-const { syncOrderStock, releaseDeletedOrders } = require('../../helpers/order.helper');
+const { syncOrderStock } = require('../../helpers/order.helper');
 
 module.exports.list = async (req, res) => {
   const find = {
@@ -77,12 +77,12 @@ module.exports.list = async (req, res) => {
 module.exports.edit = async (req, res) => {
   try {
     const id = req.params.id;
-    const orderDetail = await Order.findById(id);
+    const orderDetail = await Order.findOne({ _id: id, deleted: false });
     if (!orderDetail) {
       res.redirect(`/${variableConfig.pathAdmin}/order/list`);
       return;
     }
-    
+
     res.render('admin/pages/order-edit', {
       pageTitle: `Đơn hàng: ${orderDetail.code}`,
       orderDetail: orderDetail,
@@ -96,6 +96,14 @@ module.exports.edit = async (req, res) => {
   }
 };
 
+const allowedNextMap = {
+  initial: ["initial", "confirmed", "paid", "cancel"],
+  confirmed: ["confirmed", "paid", "cancel"],
+  paid: ["paid", "done"],
+  done: ["done"],
+  cancel: ["cancel"],
+};
+
 module.exports.editPatch = async (req, res) => {
   try {
     const id = req.params.id;
@@ -103,21 +111,54 @@ module.exports.editPatch = async (req, res) => {
     if (res.locals.account) {
       adminId = res.locals.account.id;
     }
-    
-    const order = await Order.findById(id);
-    if (!order || order.status === "cancel") {
-      res.json({
+
+    const order = await Order.findOne({ _id: id, deleted: false });
+    if (!order) {
+      return res.json({
+        code: "error",
+        message: "Đơn hàng không tồn tại",
+      });
+    }
+    if (order.status === "cancel") {
+      return res.json({
         code: "error",
         message: "Đơn hàng đã hủy, không thể chỉnh sửa",
       });
-      return;
+    }
+    if (order.status === "done") {
+      return res.json({
+        code: "error",
+        message: "Đơn hàng đã hoàn thành, không thể chỉnh sửa",
+      });
+    }
+    if (req.body.paymentMethod && !variableConfig.paymentMethodList.some(item => item.value === req.body.paymentMethod)) {
+      return res.json({
+        code: "error",
+        message: "Phương thức thanh toán không hợp lệ!",
+      });
+    }
+    if (order.status === "paid" && req.body.paymentMethod && req.body.paymentMethod !== order.paymentMethod) {
+      return res.json({
+        code: "error",
+        message: "Đơn đã thanh toán không thể thay đổi phương thức thanh toán!",
+      });
+    }
+    const allowedNext = allowedNextMap[order.status] || [];
+    if (req.body.status && !allowedNext.includes(req.body.status)) {
+      return res.json({
+        code: "error",
+        message: order.status === "paid"
+          ? "Đơn đã thanh toán chỉ có thể chuyển sang Hoàn thành!"
+          : "Không thể chuyển trạng thái đơn hàng theo hướng này!",
+      });
     }
     await syncOrderStock(order, req.body.status);
 
-    await Order.findByIdAndUpdate(id, {
-      ...req.body,
-      updatedBy: adminId
-    });
+    const updateData = { updatedBy: adminId };
+    if (req.body.paymentMethod !== undefined) updateData.paymentMethod = req.body.paymentMethod;
+    if (req.body.status !== undefined) updateData.status = req.body.status;
+
+    await Order.findByIdAndUpdate(id, updateData);
     if (req.body.status === "paid") {
       await Order.updateOne({ _id: id, paidAt: null }, { paidAt: new Date() });
     }
@@ -137,18 +178,35 @@ module.exports.editPatch = async (req, res) => {
 
 module.exports.deletePatch = async (req, res) => {
   try {
+    if (!checkPermission(res, "order-delete")) return;
     const id = req.params.id;
     let adminId = "";
     if (res.locals.account) {
       adminId = res.locals.account.id;
     }
 
-    await releaseDeletedOrders([id]);
-    await Order.findByIdAndUpdate(id, {
-      deleted: true,
-      deletedBy: adminId,
-      deletedAt: new Date()
-    });
+    const order = await Order.findOne({ _id: id, deleted: false });
+    if (!order) {
+      return res.json({
+        code: "error",
+        message: "Đơn hàng không tồn tại",
+      });
+    }
+    if (order.status !== "cancel") {
+      return res.json({
+        code: "error",
+        message: "Chỉ có thể xóa đơn hàng đã hủy!",
+      });
+    }
+
+    await Order.updateOne(
+      { _id: id, deleted: false },
+      {
+        deleted: true,
+        deletedBy: adminId,
+        deletedAt: new Date(),
+      }
+    );
 
     res.json({
       code: "success",
@@ -175,48 +233,80 @@ module.exports.changeMultiPatch = async (req, res) => {
     if (isValidStatus) {
       if (!checkPermission(res, "order-edit")) return;
       const updatedIds = [];
-      const orders = await Order.find({ _id: { $in: listId } });
+      const orders = await Order.find({ _id: { $in: listId }, deleted: false });
       for (const order of orders) {
+        const allowedNext = allowedNextMap[order.status] || [];
+        if (!allowedNext.includes(option)) continue;
         if (await syncOrderStock(order, option)) updatedIds.push(order.id);
+      }
+      if (updatedIds.length === 0) {
+        return res.json({
+          code: "error",
+          message: "Không thể cập nhật đơn hàng nào do trạng thái không hợp lệ!",
+        });
       }
       await Order.updateMany(
         { _id: { $in: updatedIds } },
-        { 
+        {
           status: option,
-          updatedBy: adminId
+          updatedBy: adminId,
         }
       );
       if (option === "paid") {
         await Order.updateMany({ _id: { $in: updatedIds }, paidAt: null }, { paidAt: new Date() });
       }
+      if (updatedIds.length < orders.length) {
+        return res.json({
+          code: "error",
+          message: `Đã cập nhật ${updatedIds.length}/${orders.length} đơn, các đơn còn lại không hợp lệ để chuyển sang trạng thái này!`,
+        });
+      }
       res.json({
         code: "success",
-        message: updatedIds.length < orders.length
-          ? `Đã cập nhật ${updatedIds.length}/${orders.length} đơn, các đơn đã hủy không thể đổi trạng thái`
-          : "Cập nhật trạng thái thành công"
+        message: "Cập nhật trạng thái thành công",
       });
     } else if (option === "delete") {
       if (!checkPermission(res, "order-delete")) return;
-      await releaseDeletedOrders(listId);
+      const orders = await Order.find({
+        _id: { $in: listId },
+        deleted: false,
+        status: "cancel",
+      });
+      const deletableIds = orders.map(order => order.id);
+
+      if (deletableIds.length === 0) {
+        return res.json({
+          code: "error",
+          message: "Chỉ có thể xóa các đơn hàng đã hủy!",
+        });
+      }
+
       await Order.updateMany(
-        { _id: { $in: listId } },
+        { _id: { $in: deletableIds }, deleted: false },
         {
           deleted: true,
           deletedBy: adminId,
-          deletedAt: new Date()
+          deletedAt: new Date(),
         }
       );
+
+      if (deletableIds.length < listId.length) {
+        return res.json({
+          code: "error",
+          message: `Đã xóa ${deletableIds.length}/${listId.length} đơn, các đơn còn lại chưa hủy nên không thể xóa!`,
+        });
+      }
+
       res.json({
         code: "success",
-        message: "Đã xóa các đơn hàng đã chọn"
+        message: "Đã xóa các đơn hàng đã chọn",
       });
     } else {
       res.json({
         code: "error",
-        message: "Hành động không hợp lệ"
+        message: "Hành động không hợp lệ",
       });
     }
-
   } catch (error) {
     res.json({
       code: "error",

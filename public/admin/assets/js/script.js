@@ -744,7 +744,8 @@ if (orderEditForm) {
           btnSubmit.disabled = false;
           btnSubmit.innerText = "Cập nhật";
           if (data.code == "success") {
-            notyf.success(data.message);
+            drawNotyf(data.code, data.message); // In ra thông báo thành công khi bị load lại trang 
+            window.location.reload();
           } else {
             notyf.error(data.message);
           }

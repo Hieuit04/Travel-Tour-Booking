@@ -206,12 +206,12 @@ module.exports.orderStatusList = [
     value: "initial",
   },
   {
-    label: "Đã thanh toán",
-    value: "paid",
-  },
-  {
     label: "Xác nhận",
     value: "confirmed",
+  },
+  {
+    label: "Đã thanh toán",
+    value: "paid",
   },
   {
     label: "Hoàn thành",
