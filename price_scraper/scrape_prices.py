@@ -11,7 +11,7 @@ import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup
@@ -94,11 +94,19 @@ def vietravel(max_pages):
 
 def pys(max_pages):
     for n in range(1, max_pages + 1):
-        items = ld_items(soup(f"https://pystravel.vn/danh-muc-tour/2-tour.html?page={n}"))
+        page = soup(f"https://pystravel.vn/danh-muc-tour/2-tour.html?page={n}")
+        items = ld_items(page)
         if not items:
             break
+        # JSON-LD không có nơi khởi hành: lấy "Điểm đi:" trên thẻ tour (thẻ là thẻ <a> trỏ tới tour)
+        cities = {}
+        for label in page.find_all("span", string=re.compile("Điểm đi")):
+            card = label.find_parent("a", href=True)
+            if card:
+                cities[urlparse(card["href"]).path] = label.parent.get_text(strip=True).replace("Điểm đi:", "")
         for it in items:
-            yield tour("pys", it["url"], it["name"], it.get("offers", {}).get("price"))
+            yield tour("pys", it["url"], it["name"], it.get("offers", {}).get("price"),
+                       departure_city=cities.get(urlparse(it["url"]).path))
 
 
 def vietnambooking(max_pages):
