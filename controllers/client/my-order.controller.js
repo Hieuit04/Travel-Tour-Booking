@@ -160,10 +160,14 @@ module.exports.cancelPatch = async (req, res) => {
       });
     }
 
-    await Order.updateOne({ _id: order.id }, {
+    // điều kiện status trong lệnh cập nhật: nếu ZaloPay/VNPay vừa báo đã thanh toán thì không hủy nữa
+    const cancelled = await Order.updateOne({ _id: order.id, status: "initial" }, {
       status: "cancel",
       updatedBy: res.locals.account.id,
     });
+    if (!cancelled.modifiedCount) {
+      return res.json({ code: "error", message: "Đơn hàng vừa được thanh toán, không thể huỷ!" });
+    }
     await releaseOrderStock(order);
 
     await createAdminNotification({
