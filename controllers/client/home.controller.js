@@ -162,3 +162,10 @@ module.exports.home = async (req, res) => {
     blogList: blogList,
   });
 }
+module.exports.privacy = (req, res) => {
+  res.render('client/pages/policy', { pageTitle: 'Chính sách bảo mật', page: 'privacy' });
+}
+
+module.exports.terms = (req, res) => {
+  res.render('client/pages/policy', { pageTitle: 'Điều khoản sử dụng', page: 'terms' });
+}

@@ -1,0 +1,41 @@
+extends ../layouts/default.pug
+
+block main
+  - const email = settingWebsiteInfo && settingWebsiteInfo.email ? settingWebsiteInfo.email : ""
+  - const site = settingWebsiteInfo && settingWebsiteInfo.nameWebsite ? settingWebsiteInfo.nameWebsite : "Website"
+  .container(style="max-width: 820px; padding: 40px 15px; line-height: 1.7;")
+    h1(style="margin-bottom: 20px;") #{pageTitle}
+    p Cập nhật lần cuối: 22/12/2026
+
+    if page == "privacy"
+      h3 Thông tin chúng tôi thu thập
+      p Khi bạn đăng ký, đăng nhập (kể cả đăng nhập bằng Google) hoặc đặt tour, #{site} lưu họ tên, email, số điện thoại, ảnh đại diện Google (nếu có) và thông tin đơn hàng của bạn.
+      h3 Chúng tôi dùng thông tin để làm gì
+      p Để tạo và quản lý tài khoản, xử lý đặt tour và thanh toán, gửi email xác nhận, và liên hệ với bạn về đơn hàng. Chúng tôi không bán hay chia sẻ thông tin của bạn cho bên thứ ba vì mục đích quảng cáo.
+      h3 Thanh toán
+      p Thanh toán qua VNPay và ZaloPay được xử lý trên trang của các cổng thanh toán đó. #{site} không lưu số thẻ hay thông tin tài khoản ngân hàng của bạn.
+      h3 Đăng nhập bằng Google
+      p Chúng tôi chỉ nhận tên, email và ảnh đại diện từ Google để đăng nhập, không truy cập dữ liệu nào khác trong tài khoản Google của bạn.
+      h3 Xóa dữ liệu
+      p
+        | Bạn có thể yêu cầu xóa tài khoản và dữ liệu bất cứ lúc nào bằng cách liên hệ
+        if email
+          |  #{email}
+        | .
+    else
+      h3 Sử dụng dịch vụ
+      p #{site} là website đặt tour du lịch, được xây dựng làm đồ án tốt nghiệp. Khi sử dụng website, bạn đồng ý cung cấp thông tin chính xác khi đăng ký và đặt tour.
+      h3 Đặt tour và thanh toán
+      p Đơn hàng được xác nhận sau khi thanh toán thành công hoặc khi nhân viên xác nhận. Giá và số chỗ có thể thay đổi cho đến khi đơn được xác nhận.
+      h3 Hủy tour
+      p Muốn hủy hoặc đổi tour, vui lòng liên hệ chúng tôi để được hỗ trợ.
+      h3 Tài khoản
+      p Bạn chịu trách nhiệm giữ bí mật mật khẩu của mình. Chúng tôi có thể khóa tài khoản vi phạm hoặc gian lận.
+      h3 Liên hệ
+      p
+        | Mọi thắc mắc xin gửi về
+        if email
+          |  #{email}
+        else
+          |  trang Liên hệ
+        | .
