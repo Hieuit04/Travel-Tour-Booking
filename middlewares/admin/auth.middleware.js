@@ -1,6 +1,8 @@
 var jwt = require('jsonwebtoken');
 const AccountAdmin = require('../../models/accounts-admin.model');
 const Role = require('../../models/role.model');
+const Notification = require('../../models/notification.model');
+const { formatNotification } = require('../../helpers/notification.helper');
 const systemConfig = require('../../configs/variable.config');
 
 module.exports.verifyToken = async (req, res, next) => {
@@ -24,11 +26,15 @@ module.exports.verifyToken = async (req, res, next) => {
     }
     res.locals.account = existAccount;
 
-    const role= await Role.findOne({
-      _id: existAccount.role,
-    })
-    res.locals.role=role;
-    res.locals.pers=role.rolePermissions;
+    const [role, recentNotifications, unreadNotifyCount] = await Promise.all([
+      Role.findOne({ _id: existAccount.role }),
+      Notification.find({ deleted: false }).sort({ createdAt: -1 }).limit(15),
+      Notification.countDocuments({ isRead: false, deleted: false }),
+    ]);
+    res.locals.role = role;
+    res.locals.pers = role ? role.rolePermissions : [];
+    res.locals.notifications = recentNotifications.map(formatNotification);
+    res.locals.unreadNotifyCount = unreadNotifyCount;
     next();
   } catch (error) {
     console.log(error);

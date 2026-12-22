@@ -3,6 +3,7 @@ const Order = require('../../models/order.model');
 const City = require('../../models/city.model');
 const variableConfig = require('../../configs/variable.config');
 const { releaseOrderStock } = require('../../helpers/order.helper');
+const { createAdminNotification } = require('../../helpers/notification.helper');
 
 // [GET] /my-orders
 module.exports.list = async (req, res) => {
@@ -159,11 +160,22 @@ module.exports.cancelPatch = async (req, res) => {
       });
     }
 
-    await Order.updateOne({ _id: order.id }, {
+    // điều kiện status trong lệnh cập nhật: nếu ZaloPay/VNPay vừa báo đã thanh toán thì không hủy nữa
+    const cancelled = await Order.updateOne({ _id: order.id, status: "initial" }, {
       status: "cancel",
       updatedBy: res.locals.account.id,
     });
+    if (!cancelled.modifiedCount) {
+      return res.json({ code: "error", message: "Đơn hàng vừa được thanh toán, không thể huỷ!" });
+    }
     await releaseOrderStock(order);
+
+    await createAdminNotification({
+      title: 'Khách hàng hủy đơn',
+      message: `${order.fullName} (${order.phone}) đã hủy đơn ${order.code}`,
+      type: 'cancel',
+      link: `/${variableConfig.pathAdmin}/order/edit/${order.id}`,
+    });
 
     res.json({ code: "success", message: "Huỷ đơn hàng thành công!" });
   } catch (error) {

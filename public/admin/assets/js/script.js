@@ -1719,9 +1719,16 @@ if (priceSuggest) {
   const empty = priceSuggest.querySelector('.inner-suggest-empty');
   const result = priceSuggest.querySelector('.inner-suggest-result');
   const tbody = priceSuggest.querySelector('tbody');
+  const loading = priceSuggest.querySelector('.inner-suggest-loading');
   const money = (n) => n.toLocaleString('vi-VN') + 'đ';
   let suggested = null;
   let timer = null;
+  let requestId = 0;  // chỉ hiển thị kết quả của lần chọn mới nhất
+
+  const setLoading = (on) => {
+    loading.hidden = !on;
+    result.classList.toggle('is-loading', on);
+  };
 
   const showEmpty = (text) => {
     empty.textContent = text;
@@ -1733,14 +1740,18 @@ if (priceSuggest) {
   const load = () => {
     const locations = [...priceSuggest.querySelectorAll('input[name="suggestLocations"]:checked')].map(i => i.value);
     const time = priceSuggest.querySelector('input[name="suggestTime"]:checked').value;
+    const id = ++requestId;
     if (!locations.length) {
+      setLoading(false);
       showEmpty('Chọn địa điểm và thời gian để xem gợi ý.');
       return;
     }
     const params = new URLSearchParams({ locations: locations.join(','), time });
+    setLoading(true);
     fetch(`/${pathAdmin}/tour/price-suggest?${params}`)
       .then(res => res.json())
       .then(data => {
+        if (id !== requestId) return;
         if (data.code === 'error') return showEmpty(data.message);
         if (!data.stats) return showEmpty('Chưa có dữ liệu giá thị trường cho tour này.');
 
@@ -1779,10 +1790,11 @@ if (priceSuggest) {
         empty.hidden = true;
         result.hidden = false;
       })
-      .catch(() => showEmpty('Không lấy được gợi ý giá!'));
+      .catch(() => { if (id === requestId) showEmpty('Không lấy được gợi ý giá!'); })
+      .finally(() => { if (id === requestId) setLoading(false); });
   };
 
-  const schedule = () => { clearTimeout(timer); timer = setTimeout(load, 400); };
+  const schedule = () => { clearTimeout(timer); setLoading(true); timer = setTimeout(load, 400); };
   priceSuggest.addEventListener('change', schedule);
   priceSuggest.querySelector('.inner-suggest-apply').addEventListener('click', () => {
     if (suggested) form.newPriceAdult.value = suggested;

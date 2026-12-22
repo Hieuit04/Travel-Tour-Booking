@@ -1,40 +1,41 @@
+- const persList = Array.isArray(pers) ? pers : []
 nav.sider
   .inner-list
-    if(pers.includes("dashboard-view"))
+    if(persList.includes("dashboard-view"))
       a.inner-item(href=`/${pathAdmin}/dashboard`)
         img(src="/admin/assets/images/icon-sider-1.svg")
         span Tổng quan
-    if(pers.includes("category-view"))
+    if(persList.includes("category-view"))
       a.inner-item(href=`/${pathAdmin}/category/list`)
         img(src="/admin/assets/images/icon-sider-2.svg")
         span Quản lý danh mục
-    if(pers.includes("tour-view"))
+    if(persList.includes("tour-view"))
       a.inner-item(href=`/${pathAdmin}/tour/list`)
         img(src="/admin/assets/images/icon-sider-3.svg")
         span Quản lý tour
-    if(pers.includes("promotion-view"))
+    if(persList.includes("promotion-view"))
       a.inner-item(href=`/${pathAdmin}/promotion/list`)
         i.fa-solid.fa-percent
         span Quản lý chiến dịch ưu đãi
-    if(pers.includes("blog-view"))
+    if(persList.includes("blog-view"))
       a.inner-item(href=`/${pathAdmin}/blog/list`)
         i.fa-regular.fa-newspaper
         span Quản lý bài viết
-    if(pers.includes("order-view"))
+    if(persList.includes("order-view"))
       a.inner-item(href=`/${pathAdmin}/order/list`)
         img(src="/admin/assets/images/icon-sider-4.svg")
         span Quản lý đơn hàng
-    if(pers.includes("user-view"))
+    if(persList.includes("user-view"))
       a.inner-item(href=`/${pathAdmin}/user/list`)
         img(src="/admin/assets/images/icon-sider-5.svg")
         span Quản lý người dùng
-    if(pers.includes("contact-view"))
+    if(persList.includes("contact-view"))
       a.inner-item(href=`/${pathAdmin}/contact/list`)
         img(src="/admin/assets/images/icon-sider-6.svg")
         span Thông tin liên hệ
   .inner-line
   .inner-list
-    if(pers.includes("website-info-view") || pers.includes("account-admin-view") || pers.includes("role-list-view"))
+    if(persList.includes("website-info-view") || persList.includes("account-admin-view") || persList.includes("role-list-view"))
       a.inner-item(href=`/${pathAdmin}/setting/list`)
         img(src="/admin/assets/images/icon-sider-7.svg")
         span Cài đặt chung

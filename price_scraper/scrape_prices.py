@@ -102,19 +102,13 @@ def pys(max_pages):
 
 
 def vietnambooking(max_pages):
-    for n in range(1, max_pages + 1):
-        page = soup(f"https://www.vietnambooking.com/du-lich-trong-nuoc.html?list-page={n}")
-        cards = page.select(".category-list-tour li.item-tour")
-        if not cards:
-            break
-        for c in cards:
-            a = c.select_one("h3 a")
-            price = c.select_one(".box-price-promotion-tour")
-            depart = c.find(string=re.compile("Khởi Hành", re.I))
-            yield tour("vietnambooking", a["href"], a.get_text(), price.span.get_text() if price and price.span else None,
-                       duration_text=c.select_one(".tlb-time-and-traffic-tour").get_text(),
-                       departure_city=depart.split(":", 1)[1].split(",")[0] if depart and ":" in depart else None,
-                       original_price=price.find("del").get_text() if price and price.find("del") else None)
+    # từ 12/2026 trang danh sách tải tour bằng JS từ file JSON này (cả trong nước lẫn nước ngoài)
+    for it in json.loads(get("https://www.vietnambooking.com/wp-content/uploads/data_json/tours/list_tour_all.json")):
+        if not (it.get("category") or "").startswith("tour"):
+            continue  # bài blog
+        m = re.search(r"(\d+)N(\d+)D", it.get("code") or "")  # mã kiểu TOHANCBA2N1D-XE
+        yield tour("vietnambooking", it["url"], it["name"], it.get("price"),
+                   duration_text=f"{m[1]} ngày {m[2]} đêm" if m else None, departure_city=it.get("location"))
 
 
 def benthanh(max_pages):

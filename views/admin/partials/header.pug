@@ -1,16 +1,62 @@
+- const notifyList = notifications || []
+- const notifyUnread = unreadNotifyCount || 0
+-
+  const notifyIconMap = {
+    order: 'fa-solid fa-bag-shopping',
+    payment: 'fa-solid fa-circle-check',
+    cancel: 'fa-solid fa-circle-xmark',
+    refund: 'fa-solid fa-rotate-left',
+    contact: 'fa-solid fa-envelope',
+    system: 'fa-solid fa-bell',
+  }
+
 header.header
   .inner-left
     a.inner-logo(href=`/${pathAdmin}/dashboard`)
       span 28
       span Admin
   .inner-right
-    .inner-notify
-      img(src="/admin/assets/images/icon-bell.svg")
-      span 6
-    .inner-account
-      img(src=account.avatar)
-      .inner-text
-        .inner-name #{account.fullName}
-        .inner-role #{role.roleName}|
+    .inner-notify(data-admin-notify)
+      button.inner-notify-toggle(type="button" data-notify-toggle aria-label="Thông báo")
+        img(src="/admin/assets/images/icon-bell.svg" alt="Thông báo")
+        span.inner-notify-badge(
+          data-notify-badge
+          class=(notifyUnread > 0 ? "" : "is-hidden")
+        ) #{notifyUnread > 99 ? '99+' : notifyUnread}
+      .inner-notify-dropdown(data-notify-dropdown)
+        .inner-notify-header
+          .inner-notify-title Thông báo
+          .inner-notify-actions
+            button.inner-notify-read-all(type="button" data-notify-read-all) Đã đọc tất cả
+            button.inner-notify-delete-all(type="button" data-notify-delete-all) Xóa tất cả
+        .inner-notify-list(data-notify-list)
+          if notifyList.length === 0
+            .inner-notify-empty(data-notify-empty) Chưa có thông báo nào
+          else
+            each item in notifyList
+              - const itemType = item.type || 'system'
+              - const iconClass = notifyIconMap[itemType] || notifyIconMap.system
+              .inner-notify-item(
+                class=(!item.isRead ? "is-unread" : "")
+                data-notify-id=item.id
+                data-notify-link=item.link
+              )
+                a.inner-notify-body(href=(item.link || "javascript:void(0)") data-notify-body)
+                  .inner-notify-icon(class=`type-${itemType}`)
+                    i(class=iconClass)
+                  .inner-notify-content
+                    .inner-notify-item-title #{item.title}
+                    .inner-notify-item-desc #{item.message}
+                    .inner-notify-item-time #{item.timeFormatted}
+                  span.inner-notify-dot
+                button.inner-notify-delete(type="button" data-notify-delete title="Xóa thông báo" aria-label="Xóa thông báo")
+                  i.fa-regular.fa-trash-can
+    if account
+      .inner-account
+        img(src=account.avatar)
+        .inner-text
+          .inner-name #{account.fullName}
+          if role
+            .inner-role #{role.roleName}
     .inner-button-menu
       i.fas.fa-bars

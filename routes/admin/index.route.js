@@ -11,6 +11,7 @@ const settingRouters = require('./setting.route');
 const profileRouters = require('./profile.route');
 const promotionRouters = require('./promotion.route');
 const blogRouters = require('./blog.route');
+const notificationRouters = require('./notification.route');
 const { verifyToken } = require('../../middlewares/admin/auth.middleware');
 const settingMidelware = require('../../middlewares/client/setting.midelware');
 
@@ -27,10 +28,15 @@ router.use('/user', verifyToken, userRouters);
 router.use('/contact', verifyToken, contactRouters);
 router.use('/setting', verifyToken, settingRouters);
 router.use('/profile', verifyToken, profileRouters);
+router.use('/notifications', verifyToken, notificationRouters);
 
 
-router.use((req, res) => {
-  res.render('admin/pages/error-404', {
+router.use('/assets', (req, res) => {
+  res.status(404).end();
+});
+
+router.use(verifyToken, (req, res) => {
+  res.status(404).render('admin/pages/error-404', {
     pageTitle: 'Trang không tồn tại',
   });
 });

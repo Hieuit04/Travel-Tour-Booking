@@ -10,9 +10,47 @@ const moment = require('moment');
 const variableConfig = require('../../configs/variable.config');
 const { callbackPromise } = require('nodemailer/lib/shared');
 const { reserveStock, releaseStock, validQuantities, itemAmount, findCouponDiscount } = require('../../helpers/order.helper');
+const { createAdminNotification } = require('../../helpers/notification.helper');
+const Notification = require('../../models/notification.model');
 
 // Thanh toán lỗi: quay về trang đơn hàng, nơi có nút thanh toán lại
 const orderUrl = ({ orderCode, phone }) => `/order/success?orderCode=${encodeURIComponent(orderCode)}&phone=${encodeURIComponent(phone)}`;
+
+// Cổng thanh toán báo đã thu tiền: chuyển đơn sang "paid"; nếu đơn đã bị hủy thì báo admin hoàn tiền (chỉ báo 1 lần)
+const markPaid = async ({ orderCode, phone, gateway }) => {
+  const paidOrder = await Order.findOneAndUpdate({
+    code: orderCode,
+    phone: phone,
+    deleted: false,
+    status: "initial", // không ghi đè đơn đã xác nhận/hủy
+  }, {
+    status: "paid",
+    paidAt: new Date(),
+  }, {
+    new: true,
+  });
+
+  if (paidOrder) {
+    await createAdminNotification({
+      title: `Thanh toán ${gateway} thành công`,
+      message: `Đơn ${paidOrder.code} của ${paidOrder.fullName} đã thanh toán ${(paidOrder.total || 0).toLocaleString('vi-VN')}đ`,
+      type: 'payment',
+      link: `/${variableConfig.pathAdmin}/order/edit/${paidOrder.id}`,
+    });
+    return;
+  }
+
+  const cancelled = await Order.findOne({ code: orderCode, phone: phone, status: "cancel" });
+  if (!cancelled) return;
+  const link = `/${variableConfig.pathAdmin}/order/edit/${cancelled.id}`;
+  if (await Notification.exists({ type: 'refund', link })) return;
+  await createAdminNotification({
+    title: `Cần hoàn tiền ${gateway}`,
+    message: `Đơn ${cancelled.code} của ${cancelled.fullName} đã bị hủy nhưng khách vẫn thanh toán ${(cancelled.total || 0).toLocaleString('vi-VN')}đ qua ${gateway}`,
+    type: 'refund',
+    link,
+  });
+};
 
 module.exports.createPost = async (req, res) => {
   let reservedItems = null;
@@ -145,6 +183,13 @@ module.exports.createPost = async (req, res) => {
     });
     await order.save();
 
+    await createAdminNotification({
+      title: 'Đơn đặt tour mới',
+      message: `${fullName} (${phone}) vừa đặt đơn ${code} (${(subTotal - discount).toLocaleString('vi-VN')}đ)`,
+      type: 'order',
+      link: `/${variableConfig.pathAdmin}/order/edit/${order.id}`,
+    });
+
     // Xoá các tour đã đặt khỏi giỏ hàng trong DB
     if (res.locals.account) {
       await Cart.updateOne(
@@ -229,7 +274,7 @@ module.exports.paymentZalopay = async (req, res) => {
     const transID = Math.floor(Math.random() * 1000000);
     const order = {
       app_id: config.app_id,
-      app_trans_id: `${moment().format('YYMMDD')}_${transID}`, // translation missing: vi.docs.shared.sample_code.comments.app_trans_id
+      app_trans_id: `${moment().utcOffset(420).format('YYMMDD')}_${transID}`, // translation missing: vi.docs.shared.sample_code.comments.app_trans_id
       app_user: `${orderDetail.code}-${orderDetail.phone}`,
       app_time: Date.now(), // miliseconds
       item: JSON.stringify(items),
@@ -279,16 +324,9 @@ module.exports.paymentZalopayResultPost = async (req, res) => {
       // thanh toán thành công
       // merchant cập nhật trạng thái cho đơn hàng
       let dataJson = JSON.parse(dataStr, config.key2);
-      const [orderCode, phone] = dataJson.app_user.split("-");
-      const order = await Order.updateOne({
-        code: orderCode,
-        phone: phone,
-        deleted: false,
-        status: "initial", // không ghi đè đơn đã xác nhận/hủy
-      }, {
-        status: "paid",
-        paidAt: new Date(),
-      });
+      // app_user = "<code>-<phone>"; phone có thể chứa "-"
+      const [orderCode, ...phoneParts] = dataJson.app_user.split("-");
+      await markPaid({ orderCode, phone: phoneParts.join("-"), gateway: "ZaloPay" });
 
       result.return_code = 1;
       result.return_message = "success";
@@ -319,7 +357,7 @@ module.exports.paymentVnpay = async (req, res) => {
     }
 
     let date = new Date();
-    let createDate = moment(date).format('YYYYMMDDHHmmss');
+    let createDate = moment(date).utcOffset(420).format('YYYYMMDDHHmmss'); // VNPay cần giờ Việt Nam, server có thể chạy UTC
 
     let ipAddr = req.headers['x-forwarded-for'] ||
       req.connection.remoteAddress ||
@@ -412,17 +450,12 @@ module.exports.paymentVnpayResult = async (req, res) => {
 
   if (secureHash === signed) {
     // Kiem tra xem du lieu trong db co hop le hay khong va thong bao ket qua
-    const [orderCode, phone] = vnp_Params['vnp_TxnRef'].split('-');
+    // vnp_TxnRef = "<code>-<phone>-<timestamp>"; phone có thể chứa "-"
+    const [orderCode, ...rest] = String(vnp_Params['vnp_TxnRef']).split('-');
+    rest.pop();
+    const phone = rest.join('-');
     if (vnp_Params['vnp_ResponseCode'] === '00' && vnp_Params['vnp_TransactionStatus'] === '00') {
-      await Order.updateOne({
-        code: orderCode,
-        phone: phone,
-        deleted: false,
-        status: "initial", // không ghi đè đơn đã xác nhận/hủy
-      }, {
-        status: "paid",
-        paidAt: new Date(),
-      });
+      await markPaid({ orderCode, phone, gateway: "VNPay" });
 
       res.redirect(`${process.env.DOMAIN_WEBSITE}/order/success?orderCode=${orderCode}&phone=${phone}`);
     } else {
