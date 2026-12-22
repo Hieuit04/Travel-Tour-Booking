@@ -1,12 +1,13 @@
 const Order = require('../models/order.model');
 const Tour = require('../models/tour.model');
 const Promotion = require('../models/promotion.model');
+const variableConfig = require('../configs/variable.config');
 
-  const seats = (item) => [
-    ["stockAdult", item.quantityAdult],
-    ["stockChildren", item.quantityChildren],
-    ["stockBaby", item.quantityBaby],
-  ].filter(([, quantity]) => quantity > 0);
+const seats = (item) => [
+  ["stockAdult", item.quantityAdult],
+  ["stockChildren", item.quantityChildren],
+  ["stockBaby", item.quantityBaby],
+].filter(([, quantity]) => quantity > 0);
 
 const releaseStock = (items) => Promise.all(items.map(item => Tour.updateOne(
   { _id: item.tourId },
@@ -46,12 +47,31 @@ const syncOrderStock = async (order, status) => {
   if (!status || status === order.status) return true;
   if (order.status === "cancel" || order.status === "done") return false;
   if (status === "cancel") {
-    if (order.status === "paid") return false; 
+    if (order.status === "paid") return false;
     await releaseOrderStock(order);
   }
   return true;
 };
 
+const ONLINE_PAYMENT_VALUES = new Set(["zalopay", "vnpay"]);
+const onlinePaymentMethods = new Set(
+  (variableConfig.paymentMethodList || [])
+    .map((m) => m.value)
+    .filter((v) => ONLINE_PAYMENT_VALUES.has(v))
+);
+
+const isOnlinePayment = (paymentMethod) => {
+  return onlinePaymentMethods.has(paymentMethod);
+};
+
+const isBlockedOnlineConfirm = (order, nextStatus, nextPaymentMethod) => {
+  const method = nextPaymentMethod ?? order.paymentMethod;
+  return (
+    order.status === "initial" &&
+    nextStatus === "confirmed" &&
+    onlinePaymentMethods.has(method)
+  );
+};
 
 
 const isCount = (value) => Number.isInteger(value) && value >= 0;
@@ -95,4 +115,6 @@ module.exports = {
   itemAmount,
   couponDiscount,
   findCouponDiscount,
+  isOnlinePayment,
+  isBlockedOnlineConfirm,
 };

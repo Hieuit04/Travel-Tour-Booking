@@ -193,10 +193,6 @@ module.exports.paymentMethodList = [
   {
     label: "VN Pay",
     value: "vnpay",
-  },
-  {
-    label: "Chuyển khoản ngân hàng",
-    value: "bank",
   }
 ];
 

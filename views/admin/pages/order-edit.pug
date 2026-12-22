@@ -7,7 +7,6 @@ block main
     //- Section 8
     - var isCancelled = orderDetail.status === "cancel"
     - var isDone = orderDetail.status === "done"
-    - var isPaid = orderDetail.status === "paid"
     .section-8
       form(id="order-edit-form" data-api=`/${pathAdmin}/order/edit/${orderDetail.id}`)
         .inner-group
@@ -22,7 +21,7 @@ block main
           textarea(name="note" id="note" readonly) #{orderDetail.note}
         .inner-group
           label(for="paymentMethod") Phương thức thanh toán
-          select(name="paymentMethod" id="paymentMethod" disabled=isCancelled || isDone || isPaid)
+          select(name="paymentMethod" id="paymentMethod" disabled=(orderDetail.status !== "initial"))
             each item in paymentMethodList
               option(value=item.value selected=(orderDetail.paymentMethod === item.value)) #{item.label}
         .inner-group

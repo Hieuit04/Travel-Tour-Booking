@@ -3,7 +3,10 @@ const AccountAdmin = require('../../models/accounts-admin.model');
 const moment = require('moment');
 const variableConfig = require('../../configs/variable.config');
 const { checkPermission } = require('../../helpers/permission.helper');
-const { syncOrderStock } = require('../../helpers/order.helper');
+const { syncOrderStock, isBlockedOnlineConfirm } = require('../../helpers/order.helper');
+
+
+
 
 module.exports.list = async (req, res) => {
   const find = {
@@ -137,13 +140,19 @@ module.exports.editPatch = async (req, res) => {
         message: "Phương thức thanh toán không hợp lệ!",
       });
     }
-    if (order.status === "paid" && req.body.paymentMethod && req.body.paymentMethod !== order.paymentMethod) {
+    if (order.status !== "initial" && req.body.paymentMethod && req.body.paymentMethod !== order.paymentMethod) {
       return res.json({
         code: "error",
-        message: "Đơn đã thanh toán không thể thay đổi phương thức thanh toán!",
+        message: "Chỉ có thể thay đổi phương thức thanh toán khi đơn ở trạng thái Khởi tạo!",
       });
     }
     const allowedNext = allowedNextMap[order.status] || [];
+    if (isBlockedOnlineConfirm(order, req.body.status, req.body.paymentMethod)) {
+      return res.json({
+        code: "error",
+        message: "Đơn thanh toán online chưa thanh toán, không thể chuyển sang Xác nhận!",
+      });
+    }
     if (req.body.status && !allowedNext.includes(req.body.status)) {
       return res.json({
         code: "error",
@@ -237,6 +246,7 @@ module.exports.changeMultiPatch = async (req, res) => {
       for (const order of orders) {
         const allowedNext = allowedNextMap[order.status] || [];
         if (!allowedNext.includes(option)) continue;
+        if (isBlockedOnlineConfirm(order, option)) continue;
         if (await syncOrderStock(order, option)) updatedIds.push(order.id);
       }
       if (updatedIds.length === 0) {
