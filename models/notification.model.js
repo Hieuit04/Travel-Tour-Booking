@@ -14,7 +14,7 @@ const schema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ['order', 'payment', 'cancel', 'contact', 'system'],
+      enum: ['order', 'payment', 'cancel', 'refund', 'contact', 'system'],
       default: 'system',
     },
     link: {
