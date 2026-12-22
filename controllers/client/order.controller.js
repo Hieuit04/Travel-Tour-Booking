@@ -13,9 +13,10 @@ const { reserveStock, releaseStock, validQuantities, itemAmount, findCouponDisco
 const { createAdminNotification } = require('../../helpers/notification.helper');
 const Notification = require('../../models/notification.model');
 
-// Thanh toán lỗi: quay về trang đơn hàng, nơi có nút thanh toán lại
 // Trang khách đang dùng (localhost, fakelab...): cổng thanh toán đưa trình duyệt về đúng nơi khách bắt đầu
-const siteUrl = (req) => `${req.get('x-forwarded-proto') || req.protocol}://${req.get('host')}`;
+// sau proxy (Cloudflare → CapRover) app chỉ thấy http, nên tên miền thật luôn dùng https
+const siteUrl = (req) => `${/^(localhost|127\.|10\.|192\.168\.)/.test(req.hostname) ? 'http' : 'https'}://${req.get('host')}`;
+// Thanh toán lỗi: quay về trang đơn hàng, nơi có nút thanh toán lại
 const orderUrl = ({ orderCode, phone }) => `/order/success?orderCode=${encodeURIComponent(orderCode)}&phone=${encodeURIComponent(phone)}`;
 
 // Cổng thanh toán báo đã thu tiền: chuyển đơn sang "paid"; nếu đơn đã bị hủy thì báo admin hoàn tiền (chỉ báo 1 lần)

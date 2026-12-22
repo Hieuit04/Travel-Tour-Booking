@@ -17,4 +17,10 @@ The quoc te
 - Expiry: 12/30
 - Name: NGUYEN VAN A
 - CVV: 123
--
+
+The noi dia (ATM / Napas), no amount limit seen (2.000.000d worked)
+
+- Card number: 9704540000000062
+- Name: NGUYEN VAN A
+- Date: 10/18
+- OTP: 111111
