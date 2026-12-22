@@ -14,6 +14,8 @@ const { createAdminNotification } = require('../../helpers/notification.helper')
 const Notification = require('../../models/notification.model');
 
 // Thanh toán lỗi: quay về trang đơn hàng, nơi có nút thanh toán lại
+// Trang khách đang dùng (localhost, fakelab...): cổng thanh toán đưa trình duyệt về đúng nơi khách bắt đầu
+const siteUrl = (req) => `${req.get('x-forwarded-proto') || req.protocol}://${req.get('host')}`;
 const orderUrl = ({ orderCode, phone }) => `/order/success?orderCode=${encodeURIComponent(orderCode)}&phone=${encodeURIComponent(phone)}`;
 
 // Cổng thanh toán báo đã thu tiền: chuyển đơn sang "paid"; nếu đơn đã bị hủy thì báo admin hoàn tiền (chỉ báo 1 lần)
@@ -267,7 +269,7 @@ module.exports.paymentZalopay = async (req, res) => {
     };
 
     const embed_data = {
-      redirecturl: `${process.env.DOMAIN_WEBSITE}/order/success?orderCode=${orderCode}&phone=${phone}`,
+      redirecturl: siteUrl(req) + orderUrl(req.query),
     };
 
     const items = [{}];
@@ -367,7 +369,7 @@ module.exports.paymentVnpay = async (req, res) => {
     let tmnCode = process.env.VNPAY_TMNCODE;
     let secretKey = process.env.VNPAY_SECRET_KEY;
     let vnpUrl = process.env.VNPAY_URL;
-    let returnUrl = `${process.env.DOMAIN_WEBSITE}/order/payment-vnpay-result`;
+    let returnUrl = `${siteUrl(req)}/order/payment-vnpay-result`;
     let orderId = `${orderDetail.code}-${orderDetail.phone}-${Date.now()}`;
     let amount = orderDetail.total;
     let bankCode = "";
@@ -466,7 +468,7 @@ module.exports.paymentVnpayResult = async (req, res) => {
     if (result.success) {
       await markPaid({ orderCode, phone, gateway: "VNPay" });
 
-      res.redirect(`${process.env.DOMAIN_WEBSITE}/order/success?orderCode=${orderCode}&phone=${phone}`);
+      res.redirect(orderUrl({ orderCode, phone }));
     } else {
       res.redirect(orderUrl({ orderCode, phone }));
     }
