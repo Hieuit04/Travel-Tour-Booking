@@ -19,6 +19,7 @@ mixin price-suggest()
           label
             input(type="radio" name="suggestTime" value=duration)
             | #{duration}
+    .inner-suggest-loading(hidden role="status") Đang tính giá gợi ý...
     .inner-suggest-empty Chọn địa điểm và thời gian để xem gợi ý.
     .inner-suggest-result(hidden)
       .inner-suggest-summary
