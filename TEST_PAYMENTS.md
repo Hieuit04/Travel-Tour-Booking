@@ -1,4 +1,4 @@
-﻿# Sandbox payment test cards (demo: https://viettravel.fakelab.app)
+# Sandbox payment test cards (demo: https://viettravel.fakelab.app)
 
 VNPay
 
@@ -10,13 +10,6 @@ bank: NCB.
 - OTP: 123456
 
 ## ZaloPay
-
-The quoc te
-
-- Card number: 4111111111111111
-- Expiry: 12/30
-- Name: NGUYEN VAN A
-- CVV: 123
 
 The noi dia (ATM / Napas), no amount limit seen (2.000.000d worked)
 
