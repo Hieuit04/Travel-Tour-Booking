@@ -8,6 +8,7 @@ router.get('/payment-zalopay', orderController.paymentZalopay);
 router.get('/payment-vnpay', orderController.paymentVnpay);
 router.post('/payment-zalopay-result', orderController.paymentZalopayResultPost);
 router.get('/payment-vnpay-result', orderController.paymentVnpayResult);
+router.get('/payment-vnpay-ipn', orderController.paymentVnpayIpn);
 
 
 module.exports = router;

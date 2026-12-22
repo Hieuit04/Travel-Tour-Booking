@@ -429,8 +429,9 @@ function sortObject(obj) {
 }
 
 
-module.exports.paymentVnpayResult = async (req, res) => {
-  let vnp_Params = req.query;
+// Kiểm tra chữ ký VNPay; trả về đơn hàng tách từ vnp_TxnRef, hoặc null nếu sai chữ ký
+const verifyVnpay = (query) => {
+  let vnp_Params = { ...query };
 
   let secureHash = vnp_Params['vnp_SecureHash'];
 
@@ -439,7 +440,6 @@ module.exports.paymentVnpayResult = async (req, res) => {
 
   vnp_Params = sortObject(vnp_Params);
 
-  let tmnCode = process.env.VNPAY_TMNCODE;
   let secretKey = process.env.VNPAY_SECRET_KEY
 
   let querystring = require('qs');
@@ -448,13 +448,22 @@ module.exports.paymentVnpayResult = async (req, res) => {
   let hmac = crypto.createHmac("sha512", secretKey);
   let signed = hmac.update(new Buffer(signData, 'utf-8')).digest("hex");
 
-  if (secureHash === signed) {
-    // Kiem tra xem du lieu trong db co hop le hay khong va thong bao ket qua
-    // vnp_TxnRef = "<code>-<phone>-<timestamp>"; phone có thể chứa "-"
-    const [orderCode, ...rest] = String(vnp_Params['vnp_TxnRef']).split('-');
-    rest.pop();
-    const phone = rest.join('-');
-    if (vnp_Params['vnp_ResponseCode'] === '00' && vnp_Params['vnp_TransactionStatus'] === '00') {
+  if (secureHash !== signed) return null;
+
+  // vnp_TxnRef = "<code>-<phone>-<timestamp>"; phone có thể chứa "-"
+  const [orderCode, ...rest] = String(query['vnp_TxnRef']).split('-');
+  rest.pop();
+  const phone = rest.join('-');
+  const success = query['vnp_ResponseCode'] === '00' && query['vnp_TransactionStatus'] === '00';
+  return { orderCode, phone, success };
+}
+
+module.exports.paymentVnpayResult = async (req, res) => {
+  const result = verifyVnpay(req.query);
+
+  if (result) {
+    const { orderCode, phone } = result;
+    if (result.success) {
       await markPaid({ orderCode, phone, gateway: "VNPay" });
 
       res.redirect(`${process.env.DOMAIN_WEBSITE}/order/success?orderCode=${orderCode}&phone=${phone}`);
@@ -463,5 +472,25 @@ module.exports.paymentVnpayResult = async (req, res) => {
     }
   } else {
     res.redirect('/');
+  }
+}
+
+// IPN: server VNPay gọi thẳng server mình, không phụ thuộc trình duyệt của khách quay về
+module.exports.paymentVnpayIpn = async (req, res) => {
+  try {
+    const result = verifyVnpay(req.query);
+    if (!result) return res.json({ RspCode: '97', Message: 'Invalid signature' });
+
+    const { orderCode, phone } = result;
+    const order = await Order.findOne({ code: orderCode, phone: phone, deleted: false });
+    if (!order) return res.json({ RspCode: '01', Message: 'Order not found' });
+    if (Number(req.query['vnp_Amount']) !== order.total * 100) return res.json({ RspCode: '04', Message: 'Invalid amount' });
+    if (order.status !== "initial") return res.json({ RspCode: '02', Message: 'Order already confirmed' });
+
+    if (result.success) await markPaid({ orderCode, phone, gateway: "VNPay" });
+    res.json({ RspCode: '00', Message: 'Confirm Success' });
+  } catch (error) {
+    console.log(error);
+    res.json({ RspCode: '99', Message: 'Unknown error' });
   }
 }
