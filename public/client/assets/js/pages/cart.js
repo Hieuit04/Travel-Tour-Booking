@@ -101,9 +101,14 @@ if (orderForm) {
                 drawNotyf('success', data.message);
                 window.location.href = `/order/success?orderCode=${data.orderCode}&phone=${phone}`;
                 break;
-              case "zalopay":
-                window.location.href = `/order/payment-zalopay?orderCode=${data.orderCode}&phone=${phone}`;
+              case "zalopay": {
+                // ZaloPay mở tab mới: trang kết quả của ZaloPay đôi khi kẹt không chuyển về,
+                // nên tab này chờ ở trang đơn hàng và tự cập nhật khi server nhận callback
+                const payUrl = `/order/payment-zalopay?orderCode=${data.orderCode}&phone=${phone}`;
+                const tab = window.open(payUrl, '_blank');
+                window.location.href = tab ? `/order/success?orderCode=${data.orderCode}&phone=${phone}` : payUrl;
                 break;
+              }
               case "vnpay":
                 window.location.href = `/order/payment-vnpay?orderCode=${data.orderCode}&phone=${phone}`;
                 break;
