@@ -11,7 +11,7 @@ bank: NCB.
 
 ## ZaloPay
 
-The noi dia (ATM / Napas), no amount limit seen (2.000.000d worked)
+The noi dia
 
 - Card number: 9704540000000062
 - Name: NGUYEN VAN A
