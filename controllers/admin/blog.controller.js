@@ -105,7 +105,8 @@ module.exports.preview = async (req, res) => {
     res.render('client/pages/blog-detail', {
       pageTitle: `[Xem trước] ${blogDetail.title}`,
       blogDetail: blogDetail,
-      tour: tour
+      tour: tour,
+      account: null // admin không phải khách hàng, tránh gọi giỏ hàng
     });
   } catch (error) {
     res.redirect(`/${variableConfig.pathAdmin}/blog/list`);
