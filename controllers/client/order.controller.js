@@ -79,11 +79,11 @@ module.exports.createPost = async (req, res) => {
     const cart = await Cart.findOne({ accountId: res.locals.account.id });
     const itemsToOrder = cart
       ? cart.items.filter(item => item.checked).map(item => ({
-          tourId: String(item.tourId),
-          locationForm: item.locationForm ? String(item.locationForm) : "",
-          quantityAdult: item.quantityAdult || 0,
-          quantityChildren: item.quantityChildren || 0,
-        }))
+        tourId: String(item.tourId),
+        locationForm: item.locationForm ? String(item.locationForm) : "",
+        quantityAdult: item.quantityAdult || 0,
+        quantityChildren: item.quantityChildren || 0,
+      }))
       : [];
 
     if (itemsToOrder.length === 0) {
@@ -330,7 +330,7 @@ module.exports.paymentVnpay = async (req, res) => {
     }
 
     let date = new Date();
-    let createDate = moment(date).utcOffset(420).format('YYYYMMDDHHmmss'); // VNPay cần giờ Việt Nam, server có thể chạy UTC
+    let createDate = moment(date).utcOffset(420).format('YYYYMMDDHHmmss');
 
     let ipAddr = req.headers['x-forwarded-for'] ||
       req.connection.remoteAddress ||
@@ -438,17 +438,15 @@ module.exports.paymentVnpayResult = async (req, res) => {
     const { orderCode, phone } = result;
     if (result.success) {
       await markPaid({ orderCode, phone, gateway: "VNPay" });
-
-      res.redirect(orderUrl({ orderCode, phone }));
-    } else {
-      res.redirect(orderUrl({ orderCode, phone }));
     }
+    
+    res.redirect(orderUrl({ orderCode, phone }));
+
   } else {
     res.redirect('/');
   }
 }
 
-// IPN: server VNPay gọi thẳng server mình, không phụ thuộc trình duyệt của khách quay về
 module.exports.paymentVnpayIpn = async (req, res) => {
   try {
     const result = verifyVnpay(req.query);
