@@ -3,7 +3,7 @@ const Tour = require('../../models/tour.model');
 const City = require('../../models/city.model');
 const buildBreadcrumb = require('../../helpers/breadcrumb.helper');
 const categoryFilter = require('../../helpers/categoryFilter.helper');
-const { formatTourItem } = require('../../helpers/tour.helper');
+const { formatTourItem, tourSort } = require('../../helpers/tour.helper');
 
 module.exports.list = async (req, res) => {
   try {
@@ -48,9 +48,7 @@ module.exports.list = async (req, res) => {
           $in: categoryFilter(categoryList, categoryDetail._id)
         }
       })
-      .sort({
-        position: "desc"
-      })
+      .sort(tourSort(req.query.sort))
       .skip(pagination.skip)
       .limit(pagination.limitItems);
     for (const item of tourList) {

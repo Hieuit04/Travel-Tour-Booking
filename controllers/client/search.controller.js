@@ -1,6 +1,6 @@
 const Tour = require('../../models/tour.model');
 const City = require('../../models/city.model');
-const { formatTourItem } = require('../../helpers/tour.helper');
+const { formatTourItem, tourSort } = require('../../helpers/tour.helper');
 const slugify = require('slugify');
 
 module.exports.list = async (req, res) => {
@@ -46,9 +46,7 @@ module.exports.list = async (req, res) => {
   }
 
   const tourList = await Tour.find(find)
-    .sort({
-      position: "desc"
-    });
+    .sort(tourSort(req.query.sort));
   for (const item of tourList) {
     formatTourItem(item)
   }

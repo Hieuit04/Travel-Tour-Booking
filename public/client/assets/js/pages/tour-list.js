@@ -33,6 +33,9 @@ if (boxFilter) {
         }
       }
     }
+    // Giữ cách sắp xếp đang chọn khi lọc
+    const sort = urlCurrent.searchParams.get("sort");
+    if (sort) url.searchParams.set("sort", sort);
     window.location.href = url.toString();
   })
   // Hiển thị filter đã chọn
@@ -60,3 +63,17 @@ if(buttonsPagination.length > 0) {
   });
 }
 // End Ph�n trang
+
+// Sắp xếp theo giá
+document.querySelectorAll('[button-sort]').forEach(button => {
+  const url = new URL(window.location.href);
+  const sort = button.getAttribute('button-sort');
+  button.classList.toggle('active', url.searchParams.get('sort') === sort);
+  button.addEventListener('click', (event) => {
+    event.preventDefault();
+    url.searchParams.set('sort', sort);
+    url.searchParams.delete('page');
+    window.location.href = url.href;
+  });
+});
+// End Sắp xếp theo giá

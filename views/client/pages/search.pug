@@ -68,18 +68,12 @@ block main
           .inner-wrap-2
             .inner-sort
               .inner-label Sắp xếp:
-              a.inner-button(href="#")
+              a.inner-button(href="#" button-sort="price-asc")
                 | Giá tăng dần
                 i.fa-solid.fa-square-arrow-up-right
-              a.inner-button(href="#")
+              a.inner-button(href="#" button-sort="price-desc")
                 | Giá giảm dần
                 i.fa-solid.fa-square-arrow-up-right.inner-rotate-90
-              a.inner-button.active(href="#")
-                | Khuyến Mại Hot
-                i.fa-solid.fa-tag
-              a.inner-button(href="#")
-                | Xem Nhiều
-                i.fa-solid.fa-eye
             .inner-total
               | Tất cả:
               b  #{tourList.length} tour
@@ -104,4 +98,4 @@ block main
   // End Section 9
 
 block scripts
-  script(src="/client/assets/js/pages/tour-list.js")
+  script(src="/client/assets/js/pages/tour-list.js?v=2")
