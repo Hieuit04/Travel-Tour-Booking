@@ -144,7 +144,8 @@ const eventInputQuantity = () => {
       const name = input.name
       let value = parseInt(input.value) || 0
       const min = parseInt(input.min) || 0
-      const max = parseInt(input.max)
+      const stock = parseInt(input.max)
+      const max = isNaN(stock) ? 8 : Math.min(8, stock)
 
       if (value < min) {
         value = min;
