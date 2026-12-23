@@ -2075,9 +2075,6 @@ input, textarea, select, button {
   pointer-events: none;
   transition: opacity 0.2s;
 }
-.section-8 .inner-suggest-stale {
-  color: #EF3826;
-}
 .section-8 .inner-suggest-summary {
   display: grid;
   gap: 6px;

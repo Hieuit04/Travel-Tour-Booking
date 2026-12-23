@@ -476,10 +476,6 @@ if (priceSuggest) {
           `Tính từ ${s.count} tour ${data.basisText}${data.duration.days ? '' : ' (chưa chọn thời gian)'}.`;
         priceSuggest.querySelector('.inner-suggest-toggle').textContent = `Xem ${data.tours.length} tour đối thủ`;
 
-        const stale = priceSuggest.querySelector('.inner-suggest-stale');
-        stale.textContent = `Dữ liệu giá đã cũ: ${data.staleCount}/${s.count} tour cập nhật hơn 7 ngày trước.`;
-        stale.hidden = !data.staleCount;
-
         tbody.replaceChildren(...data.tours.map(t => {
           const tr = document.createElement('tr');
           if (t.sameDuration) tr.classList.add('is-same');

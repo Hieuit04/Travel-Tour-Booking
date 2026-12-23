@@ -1,9 +1,9 @@
 // Gợi ý giá người lớn từ giá tour đối thủ (collection competitor_prices)
 // Các bước: lọc tour cùng địa điểm -> chọn nhóm thời lượng gần nhất -> quy đổi theo số ngày -> lấy trung vị
 
-const STALE_MS = 7 * 24 * 60 * 60 * 1000;  // giá cũ hơn 7 ngày vẫn hiện nhưng kèm cảnh báo
-const MIN_TOURS = 3;  // nhóm ít hơn 3 tour thì chưa đủ tin cậy, xét nhóm rộng hơn
-const EXTRA_CITY_RATE = 0.1;  // mỗi địa điểm thêm +10%: giá/ngày tour nội địa tăng khoảng 7-9% mỗi điểm dừng trên dữ liệu cào được
+const MIN_TOURS = 3;  // số tour tối thiểu của nhóm
+const EXTRA_CITY_RATE = 0.1;  
+
 
 const normalize = (text) => (text || "")
   .replace(/đ/g, "d").replace(/Đ/g, "D")
@@ -53,7 +53,7 @@ const percentile = (sorted, ratio) => {
 };
 
 // Giá thị trường của một địa điểm; null nếu chưa có dữ liệu
-const priceForCity = (allTours, cityName, target, now) => {
+const priceForCity = (allTours, cityName, target) => {
   const city = normalize(cityName);
   const cityTours = allTours.filter(tour => goesTo(tour, city));
   const group = pickGroup(cityTours, target);
@@ -63,7 +63,6 @@ const priceForCity = (allTours, cityName, target, now) => {
     cityName,
     basisText: group.basisText,
     prices: group.tours.map(tour => priceForDuration(tour, target)).sort((a, b) => a - b),
-    staleCount: group.tours.filter(tour => now - new Date(tour.scraped_at) > STALE_MS).length,
   };
 };
 
@@ -79,17 +78,17 @@ const listTours = (allTours, cityNames, target) => allTours
   .slice(0, 30);
 
 // Nhiều địa điểm: lấy nơi giá cao nhất rồi cộng phí điểm thêm, nên tick thêm địa điểm thì giá luôn tăng
-module.exports = (allTours, cityNames, time, now = new Date()) => {
+module.exports = (allTours, cityNames, time) => {
   const target = parseDuration(time);
   const result = { duration: target, tours: listTours(allTours, cityNames, target) };
 
   const medianPrice = ({ prices }) => roundTo(percentile(prices, 0.5), 10000);
-  const [highest] = cityNames.map(name => priceForCity(allTours, name, target, now))
+  const [highest] = cityNames.map(name => priceForCity(allTours, name, target))
     .filter(Boolean)
     .sort((a, b) => medianPrice(b) - medianPrice(a));
   if (!highest) return { ...result, stats: null, suggestedPrice: null };
 
-  const { cityName, basisText, prices, staleCount } = highest;
+  const { cityName, basisText, prices } = highest;
   const extraCities = cityNames.length - 1;
   const extraRate = EXTRA_CITY_RATE * extraCities;
   const addExtra = (price) => extraCities ? roundTo(price * (1 + extraRate), 1000) : price;
@@ -102,7 +101,7 @@ module.exports = (allTours, cityNames, time, now = new Date()) => {
     max: addExtra(prices[prices.length - 1]),
   };
   const extraText = extraCities ? `, theo ${cityName} (giá cao nhất), cộng ${Math.round(extraRate * 100)}% cho ${extraCities} điểm thêm` : "";
-  return { ...result, basisText: basisText + extraText, stats, staleCount, suggestedPrice: roundTo(stats.median, 10000) };
+  return { ...result, basisText: basisText + extraText, stats, suggestedPrice: roundTo(stats.median, 10000) };
 };
 
 module.exports.normalize = normalize;
