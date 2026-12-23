@@ -23,7 +23,7 @@ block main
         input(type="datetime-local" name="timeEnd" id="timeEnd")
       .inner-group
         label(for="discountUpTo") Giảm đến (đ)
-        input(type="number" name="discountUpTo" id="discountUpTo" placeholder="VD: 990000")
+        input(type="number" min="0" step="1" name="discountUpTo" id="discountUpTo" placeholder="VD: 990000")
 
       //- Khu vực hiển thị tour đã chọn
       .inner-group.inner-two-col

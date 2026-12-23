@@ -333,14 +333,6 @@ if (promotionSelectedList) {
       }
 
       const formData = new FormData(promotionForm);
-      
-      // Lấy dữ liệu các ô input động trong danh sách ưu đãi
-      const listInputSelected = document.querySelectorAll('#promotion-selected-list input');
-      listInputSelected.forEach(input => {
-        if (input.name) {
-          formData.append(input.name, input.value);
-        }
-      });
 
       // Chuyển FormData thành mảng Object dễ đọc
       const body = {};
@@ -358,6 +350,69 @@ if (promotionSelectedList) {
       const isEdit = promotionForm.getAttribute('id') === 'promotion-edit-form';
       const url = isEdit ? `/${pathAdmin}/promotion/edit/${body.id}` : `/${pathAdmin}/promotion/create`;
       const method = isEdit ? 'PATCH' : 'POST';
+
+      const showErr = (msg) => {
+        if (typeof notyf !== 'undefined') {
+          notyf.error(msg);
+        } else {
+          alert(msg);
+        }
+      };
+
+      if (!body.promotionName || !body.promotionName.trim()) {
+        showErr('Vui lòng nhập tên chiến dịch ưu đãi!');
+        return;
+      }
+      if (!body.timeStart) {
+        showErr('Vui lòng chọn thời gian bắt đầu!');
+        return;
+      }
+      if (!body.timeEnd) {
+        showErr('Vui lòng chọn thời gian kết thúc!');
+        return;
+      }
+      if (new Date(body.timeEnd) <= new Date(body.timeStart)) {
+        showErr('Thời gian kết thúc phải lớn hơn thời gian bắt đầu!');
+        return;
+      }
+      const discountUpToRaw = (body.discountUpTo ?? '').toString().trim();
+      if (!discountUpToRaw) {
+        showErr('Vui lòng nhập số tiền giảm tối đa!');
+        return;
+      }
+      if (!/^\d+$/.test(discountUpToRaw)) {
+        showErr('Số tiền giảm tối đa phải là số nguyên không âm!');
+        return;
+      }
+      const tourIds = Array.isArray(body.tourId)
+        ? body.tourId.filter((id) => id && id.toString().trim() !== '')
+        : (body.tourId && body.tourId.toString().trim() !== '' ? [body.tourId] : []);
+      if (tourIds.length === 0) {
+        showErr('Vui lòng chọn ít nhất 1 tour ưu đãi!');
+        return;
+      }
+      const priceInputs = promotionForm.querySelectorAll(
+        '#promotion-selected-list input[name="specialPriceAdult[]"], #promotion-selected-list input[name="specialPriceChildren[]"]'
+      );
+      for (const inp of priceInputs) {
+        const val = inp.value.trim();
+        if (!val) {
+          showErr('Vui lòng nhập đầy đủ giá ưu đãi cho các tour đã chọn!');
+          return;
+        }
+        if (!/^\d+$/.test(val)) {
+          showErr('Giá ưu đãi phải là số nguyên không âm!');
+          return;
+        }
+      }
+      const stockInputs = promotionForm.querySelectorAll('#promotion-selected-list input[name="stockLimit[]"]');
+      for (const inp of stockInputs) {
+        const val = inp.value.trim();
+        if (val !== '' && !/^\d+$/.test(val)) {
+          showErr('Số vé ưu đãi phải là số nguyên không âm!');
+          return;
+        }
+      }
 
       try {
         const response = await fetch(url, {

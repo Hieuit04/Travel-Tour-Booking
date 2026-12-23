@@ -39,7 +39,8 @@ block main
       button
         i.fa-solid.fa-magnifying-glass
       input(type="text" placeholder="Tìm kiếm" input-search)
-    a.inner-create(href=`/${pathAdmin}/promotion/create`) + Tạo mới
+    if(pers.includes("promotion-create"))
+      a.inner-create(href=`/${pathAdmin}/promotion/create`) + Tạo mới
   //- End Section 5
 
   //- Section 6 - Bảng dữ liệu
@@ -64,7 +65,7 @@ block main
             tr
               td
                 +checkbox-30("check-item", `id-${item.id}`, item.id, false)
-              td #{index + 1}
+              td #{pagination.skip + index + 1}
               td
                 div #{item.promotionName}
               td
@@ -91,14 +92,16 @@ block main
                   .tag.tag-red Tạm dừng
               td
                 .inner-action
-                  a(href=`/${pathAdmin}/promotion/edit/${item.id}`)
-                    i.fa-regular.fa-pen-to-square
-                  a.inner-remove(
-                    href="javascript:;" 
-                    button-delete
-                    data-api=`/${pathAdmin}/promotion/delete/${item.id}`
-                  )
-                    i.fa-regular.fa-trash-can
+                  if(pers.includes("promotion-edit"))
+                    a(href=`/${pathAdmin}/promotion/edit/${item.id}`)
+                      i.fa-regular.fa-pen-to-square
+                  if(pers.includes("promotion-delete"))
+                    a.inner-remove(
+                      href="javascript:;" 
+                      button-delete
+                      data-api=`/${pathAdmin}/promotion/delete/${item.id}`
+                    )
+                      i.fa-regular.fa-trash-can
         else
           tr
             td(colspan="10") Không có khuyến mãi nào!

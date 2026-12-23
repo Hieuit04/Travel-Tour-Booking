@@ -62,9 +62,11 @@ module.exports.list = async (req, res) => {
     // Gắn trạng thái thực tế (Sắp diễn ra / Đang diễn ra / Đã kết thúc)
     const now = new Date();
     for (const item of promotionList) {
-      item.timeStartFormat = moment(item.timeStart).format('DD/MM/YYYY HH:mm');
-      item.timeEndFormat = moment(item.timeEnd).format('DD/MM/YYYY HH:mm');
-      if (now < item.timeStart) {
+      item.timeStartFormat = item.timeStart ? moment(item.timeStart).format('DD/MM/YYYY HH:mm') : '';
+      item.timeEndFormat = item.timeEnd ? moment(item.timeEnd).format('DD/MM/YYYY HH:mm') : '';
+      if (!item.timeStart || !item.timeEnd) {
+        item.timeStatus = 'expired';
+      } else if (now < item.timeStart) {
         item.timeStatus = 'upcoming'; // Sắp diễn ra
       } else if (now > item.timeEnd) {
         item.timeStatus = 'expired';  // Đã kết thúc
