@@ -128,21 +128,6 @@ block main
                     span(stockLabel="stockChildren") 0
                     span x
                     span.text-main #{tourDetail.newPriceChildren.toLocaleString("vi-VN")}
-                .inner-item
-                  label(for="") Em bé:
-                  input(
-                    value="0" 
-                    name="stockBaby" 
-                    type="number"
-                    min= "0"
-                    max=  tourDetail.stockBaby
-                    price= tourDetail.newPriceBaby
-                    inputQuantity
-                    )
-                  span.inner-price
-                    span(stockLabel="stockBaby") 0
-                    span x
-                    span.text-main #{tourDetail.newPriceBaby.toLocaleString("vi-VN")}
             .inner-total
               .inner-label Tổng cộng:
               .inner-price.text-main 

@@ -94,7 +94,6 @@ if (boxTourDetail) {
     const locationForm = document.querySelector(`[name="locationForm"]`).value
     const quantityAdult = parseInt(document.querySelector(`[name="stockAdult"]`).value)
     const quantityChildren = parseInt(document.querySelector(`[name="stockChildren"]`).value)
-    const quantityBaby = parseInt(document.querySelector(`[name="stockBaby"]`).value)
     if (quantityAdult < 1) {
       notyf.error("Vui lòng chọn ít nhất 1 người lớn");
       return;
@@ -104,7 +103,6 @@ if (boxTourDetail) {
       locationForm: locationForm,
       quantityAdult: quantityAdult,
       quantityChildren: quantityChildren,
-      quantityBaby: quantityBaby,
       checked: true
     });
     if (result.code === "error") {

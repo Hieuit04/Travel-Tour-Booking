@@ -85,7 +85,6 @@ module.exports.createPost = async (req, res) => {
             locationForm: item.locationForm ? String(item.locationForm) : "",
             quantityAdult: item.quantityAdult || 0,
             quantityChildren: item.quantityChildren || 0,
-            quantityBaby: item.quantityBaby || 0,
             checked: true,
           }))
         : [];
@@ -132,13 +131,11 @@ module.exports.createPost = async (req, res) => {
         locationForm: item.locationForm,
         quantityAdult: item.quantityAdult,
         quantityChildren: item.quantityChildren,
-        quantityBaby: item.quantityBaby,
         avatar: tourDetail.avatar,
         tourName: tourDetail.tourName,
         slug: tourDetail.slug,
         newPriceAdult: tourDetail.newPriceAdult,
         newPriceChildren: tourDetail.newPriceChildren,
-        newPriceBaby: tourDetail.newPriceBaby,
         departureDate: tourDetail.departureDate,
       };
 

@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const tourController = require('../../controllers/admin/tour.controller');
+const tourValidate = require('../../validates/admin/tour.validate');
 const { uploadGridFS } = require('../../helpers/upload-gridfs.helper');
 const { checkPermission } = require('../../middlewares/admin/permission.middleware');
 
@@ -17,6 +18,7 @@ router.post(
     { name: "avatar", maxCount: 1 },
     { name: "images", maxCount: 15 } 
   ]),
+  tourValidate.tourCreatePost,
   tourController.createPost);
 
 router.get(
@@ -31,6 +33,7 @@ router.patch(
     { name: "avatar", maxCount: 1 },
     { name: "images", maxCount: 15 }
   ]),
+  tourValidate.tourEditPatch,
   tourController.editPatch
 );
 

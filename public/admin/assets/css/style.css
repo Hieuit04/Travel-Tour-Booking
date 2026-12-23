@@ -1464,8 +1464,10 @@ input, textarea, select, button {
 
 .section-8 .inner-input-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 20px;
+  column-gap: 20px;
+  row-gap: 4px;
 }
 
 .section-8 .inner-input-item label {
@@ -1475,6 +1477,12 @@ input, textarea, select, button {
 
 .section-8 .inner-input-item input {
   flex: 1;
+}
+
+.section-8 .inner-input-item .just-validate-error-label {
+  flex-basis: 100%;
+  padding-left: 109px;
+  font-size: 13px;
 }
 
 .section-8 .inner-checkbox-list {

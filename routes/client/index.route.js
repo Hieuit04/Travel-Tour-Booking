@@ -24,7 +24,7 @@ router.use('/account', getAccount, accountRouters);
 router.use('/profile', verifyToken, profileRouters);
 router.use('/my-orders', verifyToken, myOrderRouters);
 router.use('/tour', getAccount, tourRouters);
-router.use('/cart', verifyToken, cartRouters);
+router.use('/cart', getAccount, cartRouters);
 router.use('/contact', getAccount, contactRouters);
 router.use('/category', getAccount, categoryRouters);
 router.use('/search', getAccount, searchRouters);

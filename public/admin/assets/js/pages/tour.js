@@ -62,10 +62,21 @@ if (scheduleSection8) {
 }
 // End Schedule Section8
 
-// Validate tour create form
-const tourCreateForm = document.querySelector('.section-8 #tour-create-form');
-if (tourCreateForm) {
-  const validator = new JustValidate('#tour-create-form');
+// Chặn nhập chữ, dấu âm, dấu thập phân trên các ô số của form tour
+document
+  .querySelectorAll('#tour-create-form input[type="number"], #tour-edit-form input[type="number"]')
+  .forEach((input) => {
+    input.addEventListener('keydown', (event) => {
+      if (['e', 'E', '+', '-', '.', ','].includes(event.key)) {
+        event.preventDefault();
+      }
+    });
+    input.addEventListener('input', () => {
+      input.value = input.value.replace(/\D/g, '');
+    });
+  });
+
+const addTourValidationRules = (validator) => {
   validator
     .addField('#tourName', [
       {
@@ -73,8 +84,119 @@ if (tourCreateForm) {
         errorMessage: 'Vui lòng nhập tên tour!',
       },
     ])
+    .addField('#category', [
+      {
+        rule: 'required',
+        errorMessage: 'Vui lòng chọn danh mục!',
+      },
+    ])
+    .addField('#position', [
+      {
+        rule: 'integer',
+        errorMessage: 'Vị trí phải là số nguyên!',
+      },
+      {
+        rule: 'minNumber',
+        value: 1,
+        errorMessage: 'Vị trí phải lớn hơn hoặc bằng 1!',
+      },
+    ])
+    .addField('#status', [
+      {
+        rule: 'required',
+        errorMessage: 'Vui lòng chọn trạng thái!',
+      },
+    ])
+    .addField('#newPriceAdult', [
+      {
+        rule: 'required',
+        errorMessage: 'Vui lòng nhập giá mới người lớn!',
+      },
+      {
+        rule: 'integer',
+        errorMessage: 'Giá mới người lớn phải là số nguyên!',
+      },
+      {
+        rule: 'minNumber',
+        value: 1,
+        errorMessage: 'Giá mới người lớn phải lớn hơn 0!',
+      },
+    ])
+    .addField('#stockAdult', [
+      {
+        rule: 'required',
+        errorMessage: 'Vui lòng nhập số chỗ người lớn!',
+      },
+      {
+        rule: 'integer',
+        errorMessage: 'Số chỗ người lớn phải là số nguyên!',
+      },
+      {
+        rule: 'minNumber',
+        value: 1,
+        errorMessage: 'Số chỗ người lớn phải lớn hơn hoặc bằng 1!',
+      },
+    ])
+    .addField('#departureDate', [
+      {
+        rule: 'required',
+        errorMessage: 'Vui lòng chọn ngày khởi hành!',
+      },
+    ])
+    .addField('#time', [
+      {
+        rule: 'required',
+        errorMessage: 'Vui lòng nhập thời gian tour!',
+      },
+    ])
+    .addField('#vehicle', [
+      {
+        rule: 'required',
+        errorMessage: 'Vui lòng nhập phương tiện!',
+      },
+    ]);
 
+  const optionalNonNegativeFields = [
+    ['#priceAdult', 'Giá cũ người lớn'],
+    ['#priceChildren', 'Giá cũ trẻ em'],
+    ['#newPriceChildren', 'Giá mới trẻ em'],
+    ['#stockChildren', 'Số chỗ trẻ em'],
+  ];
+
+  for (const [selector, label] of optionalNonNegativeFields) {
+    validator.addField(selector, [
+      {
+        rule: 'integer',
+        errorMessage: `${label} phải là số nguyên!`,
+      },
+      {
+        rule: 'minNumber',
+        value: 0,
+        errorMessage: `${label} không được là số âm!`,
+      },
+    ]);
+  }
+};
+
+// Validate tour create form
+const tourCreateForm = document.querySelector('.section-8 #tour-create-form');
+if (tourCreateForm) {
+  const validator = new JustValidate('#tour-create-form');
+  addTourValidationRules(validator);
+  validator
     .onSuccess((event) => {
+      const avatar = filePond.avatar?.getFile()?.file || null;
+      const status = event.target.status.value;
+      const listLocationChecked = document.querySelectorAll('input[name="locations"]:checked');
+      if (listLocationChecked.length === 0) {
+        notyf.error('Vui lòng chọn ít nhất 1 nơi khởi hành!');
+        return;
+      }
+      if (status === 'active' && !avatar) {
+        notyf.error('Vui lòng chọn ảnh đại diện!');
+        return;
+      }
+
       const btnSubmit = event.target.querySelector('button[type="submit"]');
       if (btnSubmit) {
         btnSubmit.disabled = true;
@@ -83,17 +205,12 @@ if (tourCreateForm) {
       const tourName = event.target.tourName.value;
       const category = event.target.category.value;
       const position = event.target.position.value;
-      const status = event.target.status.value;
-      const avatar = filePond.avatar?.getFile()?.file || null;
       const priceAdult = event.target.priceAdult.value;
       const priceChildren = event.target.priceChildren.value;
-      const priceBaby = event.target.priceBaby.value;
       const newPriceAdult = event.target.newPriceAdult.value;
       const newPriceChildren = event.target.newPriceChildren.value;
-      const newPriceBaby = event.target.newPriceBaby.value;
       const stockAdult = event.target.stockAdult.value;
       const stockChildren = event.target.stockChildren.value;
-      const stockBaby = event.target.stockBaby.value;
       const locations = [];
       const time = event.target.time.value;
       const vihicle = event.target.vehicle.value;
@@ -101,7 +218,6 @@ if (tourCreateForm) {
       const information = tinymce.get('information').getContent();
       const schedule = [];
       // location
-      const listLocationChecked = document.querySelectorAll('input[name="locations"]:checked');
       listLocationChecked.forEach((location) => {
         locations.push(location.value);
       });
@@ -128,20 +244,16 @@ if (tourCreateForm) {
       if (avatar) {
         formData.append('avatar', avatar, avatar.name || 'image.png');
       }
-      if (filePond.images?.getFiles()) {
-        for (const item of filePond.images.getFiles()) {
-          formData.append('images', item.file);
-        }
+      const imageFiles = filePond.images?.getFiles() || [];
+      for (const item of imageFiles) {
+        formData.append('images', item.file, item.file.name || 'image.png');
       }
       formData.append('priceAdult', priceAdult);
       formData.append('priceChildren', priceChildren);
-      formData.append('priceBaby', priceBaby);
       formData.append('newPriceAdult', newPriceAdult);
       formData.append('newPriceChildren', newPriceChildren);
-      formData.append('newPriceBaby', newPriceBaby);
       formData.append('stockAdult', stockAdult);
       formData.append('stockChildren', stockChildren);
-      formData.append('stockBaby', stockBaby);
       formData.append('location', JSON.stringify(locations));
       formData.append('time', time);
       formData.append('vihicle', vihicle);
@@ -199,15 +311,21 @@ if (tourCreateForm) {
 const tourEditForm = document.querySelector('.section-8 #tour-edit-form');
 if (tourEditForm) {
   const validator = new JustValidate('#tour-edit-form');
+  addTourValidationRules(validator);
   validator
-    .addField('#tourName', [
-      {
-        rule: 'required',
-        errorMessage: 'Vui lòng nhập tên tour!',
-      },
-    ])
-
     .onSuccess((event) => {
+      const avatar = filePond.avatar?.getFile()?.file || null;
+      const status = event.target.status.value;
+      const listLocationChecked = document.querySelectorAll('input[name="locations"]:checked');
+      if (listLocationChecked.length === 0) {
+        notyf.error('Vui lòng chọn ít nhất 1 nơi khởi hành!');
+        return;
+      }
+      if (status === 'active' && !avatar) {
+        notyf.error('Vui lòng chọn ảnh đại diện!');
+        return;
+      }
+
       const btnSubmit = event.target.querySelector('button[type="submit"]');
       if (btnSubmit) {
         btnSubmit.disabled = true;
@@ -217,17 +335,12 @@ if (tourEditForm) {
       const tourName = event.target.tourName.value;
       const category = event.target.category.value;
       const position = event.target.position.value;
-      const status = event.target.status.value;
-      const avatar = filePond.avatar?.getFile()?.file || null;
       const priceAdult = event.target.priceAdult.value;
       const priceChildren = event.target.priceChildren.value;
-      const priceBaby = event.target.priceBaby.value;
       const newPriceAdult = event.target.newPriceAdult.value;
       const newPriceChildren = event.target.newPriceChildren.value;
-      const newPriceBaby = event.target.newPriceBaby.value;
       const stockAdult = event.target.stockAdult.value;
       const stockChildren = event.target.stockChildren.value;
-      const stockBaby = event.target.stockBaby.value;
       const locations = [];
       const time = event.target.time.value;
       const vihicle = event.target.vehicle.value;
@@ -235,7 +348,6 @@ if (tourEditForm) {
       const information = tinymce.get('information').getContent();
       const schedule = [];
       // location
-      const listLocationChecked = document.querySelectorAll('input[name="locations"]:checked');
       listLocationChecked.forEach((location) => {
         locations.push(location.value);
       });
@@ -261,21 +373,23 @@ if (tourEditForm) {
       formData.append('status', status);
       if (avatar) {
         formData.append('avatar', avatar, avatar.name || 'image.png');
+      } else {
+        formData.append('removeAvatar', 'true');
       }
-      if (filePond.images?.getFiles()) {
-        for (const item of filePond.images.getFiles()) {
-          formData.append('images', item.file);
+      const imageFiles = filePond.images?.getFiles() || [];
+      if (imageFiles.length > 0) {
+        for (const item of imageFiles) {
+          formData.append('images', item.file, item.file.name || 'image.png');
         }
+      } else {
+        formData.append('removeImages', 'true');
       }
       formData.append('priceAdult', priceAdult);
       formData.append('priceChildren', priceChildren);
-      formData.append('priceBaby', priceBaby);
       formData.append('newPriceAdult', newPriceAdult);
       formData.append('newPriceChildren', newPriceChildren);
-      formData.append('newPriceBaby', newPriceBaby);
       formData.append('stockAdult', stockAdult);
       formData.append('stockChildren', stockChildren);
-      formData.append('stockBaby', stockBaby);
       formData.append('location', JSON.stringify(locations));
       formData.append('time', time);
       formData.append('vihicle', vihicle);

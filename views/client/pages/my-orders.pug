@@ -69,8 +69,6 @@ block main
                               div Người lớn: #{tour.quantityAdult} x #{tour.newPriceAdult.toLocaleString("vi-VN")}đ
                             if tour.quantityChildren > 0
                               div Trẻ em: #{tour.quantityChildren} x #{tour.newPriceChildren.toLocaleString("vi-VN")}đ
-                            if tour.quantityBaby > 0
-                              div Em bé: #{tour.quantityBaby} x #{tour.newPriceBaby.toLocaleString("vi-VN")}đ
                             if tour.departureDate
                               div Khởi hành: #{moment(tour.departureDate).format('DD/MM/YYYY')}
                 td

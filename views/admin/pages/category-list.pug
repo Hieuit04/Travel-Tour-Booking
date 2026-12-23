@@ -56,7 +56,6 @@ block main
               +checkbox-30("check-all", "")
             th Tên danh mục
             th Ảnh đại diện
-            th Vị trí
             th Trạng thái
             th Tạo bởi
             th Cập nhật bởi
@@ -69,7 +68,6 @@ block main
               td #{item.categoryName}
               td
                 img(src=item.avatar class="inner-avatar")
-              td #{item.position}
               td
                 if(item.status === "active")
                   .tag.tag-green Hoạt động

@@ -5,7 +5,6 @@ mongoose.plugin(slug);
 const schema = new mongoose.Schema({
   categoryName: String,
   parent: String,
-  position: Number,
   status: String,
   avatar: String,
   description: String,

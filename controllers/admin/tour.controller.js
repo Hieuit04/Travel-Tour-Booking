@@ -198,21 +198,34 @@ module.exports.trash = async (req, res) => {
 
 module.exports.createPost = async (req, res) => {
   try {
+    const nextPosition = await getNextTourPosition();
     if (req.body.position) {
-      req.body.position = parseInt(req.body.position);
+      const parsedPosition = parseInt(req.body.position);
+      if (Number.isInteger(parsedPosition) && parsedPosition >= 1) {
+        // Không cho phép nhảy cóc vượt quá vị trí cuối cùng hiện có (max + 1)
+        req.body.position = Math.min(parsedPosition, nextPosition);
+      } else {
+        req.body.position = nextPosition;
+      }
+
+      const existPosition = await Tour.exists({
+        deleted: false,
+        position: req.body.position,
+      });
+      if (existPosition) {
+        await Tour.updateMany(
+          {
+            deleted: false,
+            position: { $gte: req.body.position },
+          },
+          {
+            $inc: { position: 1 },
+          }
+        );
+      }
     }
     else {
-      const recordPositionMax = await Tour
-        .findOne({})
-        .sort({
-          position: "desc"
-        })
-      if (recordPositionMax) {
-        req.body.position = recordPositionMax.position + 1;
-      }
-      else {
-        req.body.position = 1;
-      }
+      req.body.position = nextPosition;
     }
     // 1. Lấy id ảnh đã được Multer ghi thẳng vào GridFS
     const avatarPath = (req.files && req.files.avatar && req.files.avatar.length > 0) 
@@ -232,18 +245,13 @@ module.exports.createPost = async (req, res) => {
     req.body.createdBy = res.locals.account.id;
     req.body.priceAdult = req.body.priceAdult ? parseInt(req.body.priceAdult) : 0;
     req.body.priceChildren = req.body.priceChildren ? parseInt(req.body.priceChildren) : 0;
-    req.body.priceBaby = req.body.priceBaby ? parseInt(req.body.priceBaby) : 0;
     req.body.newPriceAdult = req.body.newPriceAdult ? parseInt(req.body.newPriceAdult) : 0;
     req.body.newPriceChildren = req.body.newPriceChildren ? parseInt(req.body.newPriceChildren) : 0;
-    req.body.newPriceBaby = req.body.newPriceBaby ? parseInt(req.body.newPriceBaby) : 0;
     req.body.stockAdult = req.body.stockAdult ? parseInt(req.body.stockAdult) : 0;
     req.body.stockChildren = req.body.stockChildren ? parseInt(req.body.stockChildren) : 0;
-    req.body.stockBaby = req.body.stockBaby ? parseInt(req.body.stockBaby) : 0;
     req.body.location = req.body.location ? JSON.parse(req.body.location) : [];
     req.body.departureDate = req.body.departureDate ? new Date(req.body.departureDate) : null;
     req.body.schedule = req.body.schedule ? JSON.parse(req.body.schedule) : [];
-    req.body.createdBy = res.locals.account.id;
-
 
     const newRecord = new Tour(req.body);
     await newRecord.save();
@@ -330,20 +338,75 @@ module.exports.editPatch = async (req, res) => {
       })
       return;
     }
+    const oldPos = tourDetail.position;
+    const recordPositionMax = await Tour
+      .findOne({
+        _id: { $ne: id },
+        deleted: false,
+      })
+      .sort({
+        position: "desc"
+      });
+    const maxOtherPos = (recordPositionMax && typeof recordPositionMax.position === "number")
+      ? recordPositionMax.position
+      : 0;
+    const maxAllowedPos = typeof oldPos === "number"
+      ? Math.max(oldPos, maxOtherPos)
+      : maxOtherPos + 1;
+
     if (req.body.position) {
-      req.body.position = parseInt(req.body.position);
+      const parsedPosition = parseInt(req.body.position);
+      if (Number.isInteger(parsedPosition) && parsedPosition >= 1) {
+        req.body.position = Math.min(parsedPosition, maxAllowedPos);
+      } else {
+        req.body.position = maxAllowedPos;
+      }
     }
     else {
-      const recordPositionMax = await Tour
-        .findOne({})
-        .sort({
-          position: "desc"
-        })
-      if (recordPositionMax) {
-        req.body.position = recordPositionMax.position + 1;
-      }
-      else {
-        req.body.position = 1;
+      req.body.position = maxAllowedPos;
+    }
+
+    const newPos = req.body.position;
+    const existPosition = await Tour.exists({
+      _id: { $ne: id },
+      deleted: false,
+      position: newPos,
+    });
+
+    if (existPosition) {
+      if (typeof oldPos === "number" && newPos < oldPos) {
+        await Tour.updateMany(
+          {
+            _id: { $ne: id },
+            deleted: false,
+            position: { $gte: newPos, $lt: oldPos },
+          },
+          {
+            $inc: { position: 1 },
+          }
+        );
+      } else if (typeof oldPos === "number" && newPos > oldPos) {
+        await Tour.updateMany(
+          {
+            _id: { $ne: id },
+            deleted: false,
+            position: { $gt: oldPos, $lte: newPos },
+          },
+          {
+            $inc: { position: -1 },
+          }
+        );
+      } else {
+        await Tour.updateMany(
+          {
+            _id: { $ne: id },
+            deleted: false,
+            position: { $gte: newPos },
+          },
+          {
+            $inc: { position: 1 },
+          }
+        );
       }
     }
     // 1. Lấy id ảnh đã được Multer ghi thẳng vào GridFS
@@ -355,29 +418,29 @@ module.exports.editPatch = async (req, res) => {
       ? req.files.images.map(file => file.id) 
       : [];
 
-    // Nếu không upload avatar mới thì giữ nguyên avatar cũ
-    if (!avatarPath) {
-      delete req.body.avatar;
-    } else {
-      delete req.body.avatar; // để worker cập nhật sau
+    const shouldRemoveAvatar = !avatarPath && req.body.removeAvatar === "true";
+    const shouldRemoveImages = imagePaths.length === 0 && req.body.removeImages === "true";
+    delete req.body.removeAvatar;
+    delete req.body.removeImages;
+
+    // Nếu không upload avatar mới thì giữ nguyên avatar cũ (trừ khi người dùng xóa ảnh)
+    delete req.body.avatar;
+    if (shouldRemoveAvatar) {
+      req.body.avatar = "";
     }
 
-    // Nếu không upload images mới thì giữ nguyên images cũ
-    if (imagePaths.length === 0) {
-      delete req.body.images;
-    } else {
-      delete req.body.images; // để worker cập nhật sau
+    // Nếu không upload images mới thì giữ nguyên images cũ (trừ khi người dùng xóa hết ảnh)
+    delete req.body.images;
+    if (shouldRemoveImages) {
+      req.body.images = [];
     }
     req.body.createdBy = res.locals.account.id;
     req.body.priceAdult = req.body.priceAdult ? parseInt(req.body.priceAdult) : 0;
     req.body.priceChildren = req.body.priceChildren ? parseInt(req.body.priceChildren) : 0;
-    req.body.priceBaby = req.body.priceBaby ? parseInt(req.body.priceBaby) : 0;
     req.body.newPriceAdult = req.body.newPriceAdult ? parseInt(req.body.newPriceAdult) : 0;
     req.body.newPriceChildren = req.body.newPriceChildren ? parseInt(req.body.newPriceChildren) : 0;
-    req.body.newPriceBaby = req.body.newPriceBaby ? parseInt(req.body.newPriceBaby) : 0;
     req.body.stockAdult = req.body.stockAdult ? parseInt(req.body.stockAdult) : 0;
     req.body.stockChildren = req.body.stockChildren ? parseInt(req.body.stockChildren) : 0;
-    req.body.stockBaby = req.body.stockBaby ? parseInt(req.body.stockBaby) : 0;
     req.body.location = req.body.location ? JSON.parse(req.body.location) : [];
     req.body.departureDate = req.body.departureDate ? new Date(req.body.departureDate) : null;
     req.body.schedule = req.body.schedule ? JSON.parse(req.body.schedule) : [];
@@ -427,6 +490,53 @@ module.exports.editPatch = async (req, res) => {
   }
 }
 
+async function shiftPositionsAfterRemove(tourDetail) {
+  if (!tourDetail.deleted && typeof tourDetail.position === "number") {
+    await Tour.updateMany(
+      {
+        deleted: false,
+        position: { $gt: tourDetail.position },
+      },
+      {
+        $inc: { position: -1 },
+      }
+    );
+  }
+}
+
+async function reindexTourPositions() {
+  const tours = await Tour
+    .find({ deleted: false })
+    .sort({ position: "asc", createdAt: "asc" })
+    .select("_id position");
+
+  const bulkOps = [];
+  tours.forEach((tour, index) => {
+    const expectedPosition = index + 1;
+    if (tour.position !== expectedPosition) {
+      bulkOps.push({
+        updateOne: {
+          filter: { _id: tour._id },
+          update: { $set: { position: expectedPosition } },
+        },
+      });
+    }
+  });
+
+  if (bulkOps.length > 0) {
+    await Tour.bulkWrite(bulkOps);
+  }
+}
+
+async function getNextTourPosition() {
+  const recordPositionMax = await Tour
+    .findOne({ deleted: false })
+    .sort({ position: "desc" });
+  return (recordPositionMax && typeof recordPositionMax.position === "number")
+    ? recordPositionMax.position + 1
+    : 1;
+}
+
 module.exports.deletePatch = async (req, res) => {
   try {
     const id = req.params.id;
@@ -446,6 +556,7 @@ module.exports.deletePatch = async (req, res) => {
       deletedBy: res.locals.account.id,
       deletedAt: new Date()
     })
+    await shiftPositionsAfterRemove(tourDetail);
     res.json({
       code: "success",
       message: "Đã xoá tour!",
@@ -473,6 +584,7 @@ module.exports.deleteDestroyPatch = async (req, res) => {
     await Tour.deleteOne({
       _id: id
     })
+    await shiftPositionsAfterRemove(tourDetail);
     res.json({
       code: "success",
       message: "Đã xoá tour!",
@@ -518,6 +630,7 @@ module.exports.changeMultiPatch = async (req, res) => {
           deletedBy: adminId,
           deletedAt: Date.now(),
         })
+        await reindexTourPositions();
         res.json({
           code: 'success',
           message: 'Xoá tour thành công!'
@@ -525,13 +638,29 @@ module.exports.changeMultiPatch = async (req, res) => {
         break;
       case "restore":
         if(!checkPermission(res,"tour-trash-restore")) return;
-        await Tour.updateMany({
-          _id: {
-            $in: listId
-          }
-        }, {
-          deleted: false,
-        })
+        const toursToRestore = await Tour
+          .find({
+            _id: { $in: listId },
+            deleted: true,
+          })
+          .sort({ position: "asc", createdAt: "asc" })
+          .select("_id");
+
+        if (toursToRestore.length > 0) {
+          let nextPosition = await getNextTourPosition();
+          const restoreOps = toursToRestore.map((tour) => ({
+            updateOne: {
+              filter: { _id: tour._id },
+              update: {
+                $set: {
+                  deleted: false,
+                  position: nextPosition++,
+                },
+              },
+            },
+          }));
+          await Tour.bulkWrite(restoreOps);
+        }
         res.json({
           code: 'success',
           message: 'Khôi phục tour thành công!'
@@ -539,11 +668,18 @@ module.exports.changeMultiPatch = async (req, res) => {
         break;
       case "delete-destroy":
         if(!checkPermission(res,"tour-trash-delete")) return;
+        const hasActiveTour = await Tour.exists({
+          _id: { $in: listId },
+          deleted: false,
+        });
         await Tour.deleteMany({
           _id: {
             $in: listId
           }
         });
+        if (hasActiveTour) {
+          await reindexTourPositions();
+        }
         res.json({
           code: 'success',
           message: 'Xoá tour thành công!'
@@ -577,11 +713,15 @@ module.exports.restorePatch = async (req, res) => {
       return;
     }
 
-    await Tour.updateOne({
-      _id: id
-    }, {
-      deleted: false,
-    })
+    if (tourDetail.deleted) {
+      const nextPosition = await getNextTourPosition();
+      await Tour.updateOne({
+        _id: id
+      }, {
+        deleted: false,
+        position: nextPosition,
+      })
+    }
     res.json({
       code: "success",
       message: "Đã khôi phục tour!",

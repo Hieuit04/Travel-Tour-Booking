@@ -36,9 +36,6 @@ module.exports.list = async (req, res) => {
   if (req.query.stockChildren && parseInt(req.query.stockChildren) > 0) {
     find.stockChildren = { $gte: parseInt(req.query.stockChildren) };
   }
-  if (req.query.stockBaby && parseInt(req.query.stockBaby) > 0) {
-    find.stockBaby = { $gte: parseInt(req.query.stockBaby) };
-  }
 
   // Mức giá (So sánh dựa vào giá người lớn đã giảm)
   if (req.query.price) {

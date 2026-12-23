@@ -1,4 +1,4 @@
-﻿const { isValidObjectId } = require('../../helpers/validate.helper');
+const { isValidObjectId } = require('../../helpers/validate.helper');
 const Tour = require('../../models/tour.model.js');
 const City = require('../../models/city.model.js');
 const Cart = require('../../models/cart.model.js');
@@ -23,7 +23,6 @@ module.exports.detailPost = async (req, res) => {
         locationForm: item.locationForm ? String(item.locationForm) : "",
         quantityAdult: item.quantityAdult || 0,
         quantityChildren: item.quantityChildren || 0,
-        quantityBaby: item.quantityBaby || 0,
         checked: item.checked,
       })) : [];
     } else {
@@ -52,10 +51,8 @@ module.exports.detailPost = async (req, res) => {
             cityName: city ? city.name : "",
             stockAdult: tourDetail.stockAdult,
             stockChildren: tourDetail.stockChildren,
-            stockBaby: tourDetail.stockBaby,
             newPriceAdult: tourDetail.newPriceAdult,
             newPriceChildren: tourDetail.newPriceChildren,
-            newPriceBaby: tourDetail.newPriceBaby,
           }
         });
       }
@@ -130,7 +127,7 @@ module.exports.addPost = async (req, res) => {
     }
     // Chỉ giữ các trường hợp lệ
     const fields = {};
-    for (const key of ["quantityAdult", "quantityChildren", "quantityBaby"]) {
+    for (const key of ["quantityAdult", "quantityChildren"]) {
       if (raw[key] !== undefined) {
         const value = parseInt(raw[key]);
         fields[key] = Number.isNaN(value) || value < 0 ? 0 : value;
@@ -150,8 +147,7 @@ module.exports.addPost = async (req, res) => {
       Object.assign(existItem, fields);
     } else {
       const total = (fields.quantityAdult || 0)
-        + (fields.quantityChildren || 0)
-        + (fields.quantityBaby || 0);
+        + (fields.quantityChildren || 0);
       if (total === 0) {
         return res.json({ code: "error", message: "Vui lòng chọn số lượng" });
       }
@@ -219,7 +215,6 @@ module.exports.mergePost = async (req, res) => {
       const stock = {
         quantityAdult: tour.stockAdult,
         quantityChildren: tour.stockChildren,
-        quantityBaby: tour.stockBaby,
       };
       const fields = {};
       for (const key of Object.keys(stock)) {

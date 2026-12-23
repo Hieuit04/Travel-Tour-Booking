@@ -93,13 +93,6 @@ if (promotionSelectedList) {
           </div>
         </div>
         <div class="inner-price-group">
-          <label>Em bé (EB)</label>
-          <div class="inner-price-input-wrap">
-            <span class="inner-price-old">${formatPrice(tour.priceBaby)} đ</span>
-            <input type="number" name="specialPriceBaby[]" placeholder="Giá ưu đãi EB" class="inner-price-input" min="0">
-          </div>
-        </div>
-        <div class="inner-price-group">
           <label>Số vé ưu đãi</label>
           <input type="number" name="stockLimit[]" placeholder="VD: 10" class="inner-price-input" min="0">
         </div>
@@ -165,19 +158,17 @@ if (promotionSelectedList) {
       } else {
         const htmls = tourList.map(tour => {
           return `
-            <tr data-tour-id="${tour.id}" data-tour-name="${tour.tourName}" data-price-adult="${tour.priceAdult}" data-price-children="${tour.priceChildren}" data-price-baby="${tour.priceBaby}">
+            <tr data-tour-id="${tour.id}" data-tour-name="${tour.tourName}" data-price-adult="${tour.priceAdult}" data-price-children="${tour.priceChildren}">
               <td><input type="checkbox" class="tour-checkbox" data-tour-id="${tour.id}"></td>
               <td>${tour.tourName}</td>
               <td><img src="${tour.avatar || ''}" class="inner-avatar" onerror="this.src=''"></td>
               <td>
                 <div>NL: ${formatPrice(tour.priceAdult)}đ</div>
                 <div>TE: ${formatPrice(tour.priceChildren)}đ</div>
-                <div>EB: ${formatPrice(tour.priceBaby)}đ</div>
               </td>
               <td>
                 <div>NL: ${tour.stockAdult}</div>
                 <div>TE: ${tour.stockChildren}</div>
-                <div>EB: ${tour.stockBaby}</div>
               </td>
               <td>${tour.position}</td>
               <td>
@@ -299,7 +290,6 @@ if (promotionSelectedList) {
             tourName: tr.getAttribute('data-tour-name'),
             priceAdult: tr.getAttribute('data-price-adult'),
             priceChildren: tr.getAttribute('data-price-children'),
-            priceBaby: tr.getAttribute('data-price-baby'),
           };
           addTourToSelected(tour);
           syncTableButtonStates();
@@ -320,7 +310,6 @@ if (promotionSelectedList) {
             tourName: tr.getAttribute('data-tour-name'),
             priceAdult: tr.getAttribute('data-price-adult'),
             priceChildren: tr.getAttribute('data-price-children'),
-            priceBaby: tr.getAttribute('data-price-baby'),
           };
           addTourToSelected(tour);
           cb.checked = false; // Bỏ check sau khi thêm

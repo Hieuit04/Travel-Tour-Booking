@@ -142,10 +142,8 @@ module.exports.getTours = async (req, res) => {
         avatar: item.avatar,
         priceAdult: item.priceAdult || 0,
         priceChildren: item.priceChildren || 0,
-        priceBaby: item.priceBaby || 0,
         stockAdult: item.stockAdult || 0,
         stockChildren: item.stockChildren || 0,
-        stockBaby: item.stockBaby || 0,
         position: item.position || 0,
         status: item.status,
         createdByName: createdByName,
@@ -175,7 +173,6 @@ module.exports.createPost = async (req, res) => {
       const tourIds = Array.isArray(req.body.tourId) ? req.body.tourId : [req.body.tourId];
       const specialPricesAdult = Array.isArray(req.body.specialPriceAdult) ? req.body.specialPriceAdult : [req.body.specialPriceAdult];
       const specialPricesChildren = Array.isArray(req.body.specialPriceChildren) ? req.body.specialPriceChildren : [req.body.specialPriceChildren];
-      const specialPricesBaby = Array.isArray(req.body.specialPriceBaby) ? req.body.specialPriceBaby : [req.body.specialPriceBaby];
       const stockLimits = Array.isArray(req.body.stockLimit) ? req.body.stockLimit : [req.body.stockLimit];
 
       for (let i = 0; i < tourIds.length; i++) {
@@ -184,7 +181,6 @@ module.exports.createPost = async (req, res) => {
             tourId: tourIds[i],
             specialPriceAdult: parseInt(specialPricesAdult[i]) || 0,
             specialPriceChildren: parseInt(specialPricesChildren[i]) || 0,
-            specialPriceBaby: parseInt(specialPricesBaby[i]) || 0,
             stockLimit: parseInt(stockLimits[i]) || 0,
           });
         }
@@ -265,7 +261,6 @@ module.exports.editPatch = async (req, res) => {
       const tourIds = Array.isArray(req.body.tourId) ? req.body.tourId : [req.body.tourId];
       const specialPricesAdult = Array.isArray(req.body.specialPriceAdult) ? req.body.specialPriceAdult : [req.body.specialPriceAdult];
       const specialPricesChildren = Array.isArray(req.body.specialPriceChildren) ? req.body.specialPriceChildren : [req.body.specialPriceChildren];
-      const specialPricesBaby = Array.isArray(req.body.specialPriceBaby) ? req.body.specialPriceBaby : [req.body.specialPriceBaby];
       const stockLimits = Array.isArray(req.body.stockLimit) ? req.body.stockLimit : [req.body.stockLimit];
 
       for (let i = 0; i < tourIds.length; i++) {
@@ -274,7 +269,6 @@ module.exports.editPatch = async (req, res) => {
             tourId: tourIds[i],
             specialPriceAdult: parseInt(specialPricesAdult[i]) || 0,
             specialPriceChildren: parseInt(specialPricesChildren[i]) || 0,
-            specialPriceBaby: parseInt(specialPricesBaby[i]) || 0,
             stockLimit: parseInt(stockLimits[i]) || 0,
           });
         }

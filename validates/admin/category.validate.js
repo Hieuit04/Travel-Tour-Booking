@@ -8,9 +8,9 @@ module.exports.categoryCreatePost = (req, res, next) => {
         "string.empty": "Vui lòng điền tên danh mục!",
       }),
     parent: Joi.string().allow(''),
-    position: Joi.string().allow(''),
     status: Joi.string().allow(''),
     avatar: Joi.string().allow(''),
+    removeAvatar: Joi.string().allow(''),
     description: Joi.string().allow(''),
   });
 

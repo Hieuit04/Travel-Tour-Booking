@@ -20,9 +20,6 @@ block main
             if categoryTree
               +select-tree(categoryTree, 1 , categoryDetail.parent)
         .inner-group
-          label(for="position") Vị trí
-          input(type="number" name="position" id="position" value=categoryDetail.position)
-        .inner-group
           label(for="status") Trạng thái
           select(name="status" id="status")
             option(value="") -- Chọn trạng thái --

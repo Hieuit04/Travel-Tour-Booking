@@ -13,10 +13,6 @@ const schema = new mongoose.Schema({
             type: Number,
             default: 0
         },
-        quantityBaby: {
-            type: Number,
-            default: 0
-        },
         quantityChildren: {
             type: Number,
             default: 0

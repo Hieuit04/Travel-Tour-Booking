@@ -61,8 +61,6 @@ block main
                       div Người lớn: #{item.quantityAdult} x #{item.newPriceAdult.toLocaleString("vi-VN")}đ
                     if item.quantityChildren > 0
                       div Trẻ em: #{item.quantityChildren} x #{item.newPriceChildren.toLocaleString("vi-VN")}đ
-                    if item.quantityBaby > 0
-                      div Em bé: #{item.quantityBaby} x #{item.newPriceBaby.toLocaleString("vi-VN")}đ
                     div Ngày khởi hành: #{moment(item.departureDate).format('DD/MM/YYYY')}
                     if item.cityName
                       div Khởi hành tại: #{item.cityName}

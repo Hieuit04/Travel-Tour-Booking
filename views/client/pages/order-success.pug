@@ -67,11 +67,6 @@ block main
                       div(style="position:relative; display:flex; flex-direction:column; align-items:center;")
                         input(value=item.quantityChildren readonly type="number" disabled)
                       span #{item.quantityChildren} x<span class="text-main">#{item.newPriceChildren.toLocaleString("vi-VN")}</span>
-                    .inner-item
-                      label(for="") Em bé:
-                      div(style="position:relative; display:flex; flex-direction:column; align-items:center;")
-                        input(value=item.quantityBaby readonly type="number" disabled)
-                      span #{item.quantityBaby} x<span class="text-main">#{item.newPriceBaby.toLocaleString("vi-VN")}</span>
           .inner-price-list
             .inner-item
               .inner-label Tổng tiền:     

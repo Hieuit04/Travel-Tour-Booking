@@ -63,9 +63,8 @@ module.exports.list = async (req, res) => {
     .skip(skip)
     .limit(limit)
     .sort({
-      position: -1
-    })
-    ;
+      createdAt: "desc"
+    });
   for (const item of categoryList) {
     if (item.createdBy) {
       const createdBy = await AccountAdmin.findById(item.createdBy);
@@ -100,22 +99,22 @@ module.exports.create = async (req, res) => {
 
 module.exports.createPost = async (req, res) => {
   try {
-    if (req.body.position) {
-      req.body.position = parseInt(req.body.position);
-    }
-    else {
-      const recordPositionMax = await Category
-        .findOne({})
-        .sort({
-          position: "desc"
-        })
-      if (recordPositionMax) {
-        req.body.position = recordPositionMax.position + 1;
+    req.body.categoryName = (req.body.categoryName || "").trim();
+    if (req.body.categoryName) {
+      const escapedName = req.body.categoryName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const existCategory = await Category.exists({
+        deleted: false,
+        categoryName: new RegExp(`^${escapedName}$`, "i"),
+      });
+      if (existCategory) {
+        res.json({
+          code: "error",
+          message: "Tên danh mục đã tồn tại!",
+        });
+        return;
       }
-      else {
-        req.body.position = 1;
-      }
     }
+
     const avatarPath = req.file ? req.file.id : null;
     req.body.avatar = "";
     req.body.createdBy = res.locals.account.id;
@@ -155,7 +154,7 @@ module.exports.edit = async (req, res) => {
     const categoryList = await Category.find({
       deleted: false,
     });
-    const categoryTree = buildCategoryTree(categoryList, "");
+    const categoryTree = buildCategoryTree(categoryList, "", id);
     res.render('admin/pages/category-edit', {
       pageTitle: 'Sửa danh mục',
       categoryTree: categoryTree,
@@ -179,24 +178,63 @@ module.exports.editPatch = async (req, res) => {
       })
       return;
     }
-    if (req.body.position) {
-      req.body.position = parseInt(req.body.position);
-    }
-    else {
-      const recordPositionMax = await Category
-        .findOne({})
-        .sort({
-          position: "desc"
-        })
-      if (recordPositionMax) {
-        req.body.position = recordPositionMax.position + 1;
+    req.body.categoryName = (req.body.categoryName || "").trim();
+    if (req.body.categoryName) {
+      const escapedName = req.body.categoryName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const existCategory = await Category.exists({
+        _id: { $ne: id },
+        deleted: false,
+        categoryName: new RegExp(`^${escapedName}$`, "i"),
+      });
+      if (existCategory) {
+        res.json({
+          code: "error",
+          message: "Tên danh mục đã tồn tại!",
+        });
+        return;
       }
-      else {
-        req.body.position = 1;
+    }
+
+    const parentId = (req.body.parent || "").toString().trim();
+    if (parentId) {
+      if (parentId === id.toString()) {
+        res.json({
+          code: "error",
+          message: "Không thể chọn chính danh mục này làm danh mục cha!",
+        });
+        return;
+      }
+
+      const allCategories = await Category.find({ deleted: false });
+      const parentMap = new Map(
+        (allCategories || []).map((cat) => [
+          cat._id.toString(),
+          (cat.parent || "").toString(),
+        ])
+      );
+      const visited = new Set([id.toString()]);
+      let currentParent = parentId;
+      while (currentParent) {
+        if (visited.has(currentParent)) {
+          res.json({
+            code: "error",
+            message: "Không thể chọn danh mục con làm danh mục cha!",
+          });
+          return;
+        }
+        visited.add(currentParent);
+        currentParent = parentMap.get(currentParent) || "";
       }
     }
+    req.body.parent = parentId;
+
     const avatarPath = req.file ? req.file.id : null;
+    const shouldRemoveAvatar = !avatarPath && req.body.removeAvatar === "true";
+    delete req.body.removeAvatar;
     delete req.body.avatar; // giữ avatar cũ trên DB trong lúc chờ upload
+    if (shouldRemoveAvatar) {
+      req.body.avatar = "";
+    }
     req.body.updatedBy = res.locals.account.id;
     await Category.updateOne({
       _id: id

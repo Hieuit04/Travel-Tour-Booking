@@ -21,7 +21,7 @@ block main
               +select-tree(categoryTree)
         .inner-group
           label(for="position") Vị trí
-          input(type="number" name="position" id="position")
+          input(type="number" min="1" step="1" name="position" id="position")
         .inner-group
           label(for="status") Trạng thái
           select(name="status" id="status")
@@ -38,40 +38,31 @@ block main
           .inner-input-list
             .inner-input-item
               label(for="priceAdult") Người lớn
-              input(type="number" name="priceAdult" id="priceAdult")
+              input(type="number" min="0" step="1" name="priceAdult" id="priceAdult")
             .inner-input-item
               label(for="priceChildren") Trẻ em
-              input(type="number" name="priceChildren" id="priceChildren")
-            .inner-input-item
-              label(for="priceBaby") Em bé
-              input(type="number" name="priceBaby" id="priceBaby")
+              input(type="number" min="0" step="1" name="priceChildren" id="priceChildren")
         .inner-group
           label(for="") Giá mới
           .inner-input-list
             .inner-input-item
               label(for="newPriceAdult") Người lớn
-              input(type="number" name="newPriceAdult" id="newPriceAdult")
+              input(type="number" min="1" step="1" name="newPriceAdult" id="newPriceAdult")
             .inner-input-item
               label(for="newPriceChildren") Trẻ em
-              input(type="number" name="newPriceChildren" id="newPriceChildren")
-            .inner-input-item
-              label(for="newPriceBaby") Em bé
-              input(type="number" name="newPriceBaby" id="newPriceBaby")
+              input(type="number" min="0" step="1" name="newPriceChildren" id="newPriceChildren")
         +price-suggest()
         .inner-group
           label(for="") Còn lại
           .inner-input-list
             .inner-input-item
               label(for="stockAdult") Người lớn
-              input(type="number" name="stockAdult" id="stockAdult")
+              input(type="number" min="1" step="1" name="stockAdult" id="stockAdult")
             .inner-input-item
               label(for="stockChildren") Trẻ em
-              input(type="number" name="stockChildren" id="stockChildren")
-            .inner-input-item
-              label(for="stockBaby") Em bé
-              input(type="number" name="stockBaby" id="stockBaby")
+              input(type="number" min="0" step="1" name="stockChildren" id="stockChildren")
         .inner-group
-          label(for="") Những địa điểm có tour
+          label(for="") Nơi khởi hành
           .inner-checkbox-list
             each item in cityList
               .inner-checkbox-item

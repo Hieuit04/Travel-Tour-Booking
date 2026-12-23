@@ -218,7 +218,6 @@ const drawCart = () => {
           if(item.checked){
             subTotal += parseInt(detail.newPriceAdult) * parseInt(item.quantityAdult);
             subTotal += parseInt(detail.newPriceChildren) * parseInt(item.quantityChildren);
-            subTotal += parseInt(detail.newPriceBaby) * parseInt(item.quantityBaby);
           }
           return `
           <div class="inner-tour-item">
@@ -270,22 +269,6 @@ const drawCart = () => {
                     ${detail.stockChildren < item.quantityChildren ? `<span class="inner-error" style="position:absolute; top: 100%; white-space: nowrap;"> Còn lại ${detail.stockChildren}</span>` : ""}
                   </div>
                   <span>${item.quantityChildren} x<span class="text-main">${detail.newPriceChildren.toLocaleString("vi-VN")}</span></span>
-                </div>
-                <div class="inner-item">
-                  <label for="">Em bé:</label>
-                  <div style="position:relative; display:flex; flex-direction:column; align-items:center;">
-                    <input
-                      value="${item.quantityBaby}" 
-                      name="quantityBaby"
-                      tourId="${item.tourId}"
-                      type="number"
-                      min = "0"
-                      max = "${detail.stockBaby}"
-                      inputQuantity
-                    />
-                    ${detail.stockBaby < item.quantityBaby ? `<span class="inner-error" style="position:absolute; top: 100%; white-space: nowrap;"> Còn lại ${detail.stockBaby}</span>` : ""}
-                  </div>
-                  <span>${item.quantityBaby} x<span class="text-main">${detail.newPriceBaby.toLocaleString("vi-VN")}</span></span>
                 </div>
               </div>
             </div>

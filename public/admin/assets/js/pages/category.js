@@ -18,7 +18,6 @@ if (categoryCreateForm) {
 
       const categoryName = event.target.categoryName.value;
       const parent = event.target.parent.value;
-      const position = event.target.position.value;
       const status = event.target.status.value;
       const avatar = filePond.avatar?.getFile()?.file || null;
 
@@ -26,10 +25,9 @@ if (categoryCreateForm) {
       const formData = new FormData();
       formData.append('categoryName', categoryName);
       formData.append('parent', parent);
-      formData.append('position', position);
       formData.append('status', status);
       if (avatar) {
-        formData.append('avatar', avatar, avatar.name);
+        formData.append('avatar', avatar, avatar.name || 'image.png');
       }
       formData.append('description', description);
       console.log('Avatar sent:', avatar);
@@ -87,7 +85,6 @@ if (categoryEditForm) {
       const id = event.target.elements['id'].value;
       const categoryName = event.target.categoryName.value;
       const parent = event.target.parent.value;
-      const position = event.target.position.value;
       const status = event.target.status.value;
       const avatar = filePond.avatar?.getFile()?.file || null;
 
@@ -96,10 +93,11 @@ if (categoryEditForm) {
       const formData = new FormData();
       formData.append('categoryName', categoryName);
       formData.append('parent', parent);
-      formData.append('position', position);
       formData.append('status', status);
       if (avatar) {
-        formData.append('avatar', avatar, avatar.name);
+        formData.append('avatar', avatar, avatar.name || 'image.png');
+      } else {
+        formData.append('removeAvatar', 'true');
       }
       formData.append('description', description);
       console.log('Avatar sent:', avatar);

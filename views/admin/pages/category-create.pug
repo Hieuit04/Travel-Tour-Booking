@@ -18,13 +18,9 @@ block main
             if categoryTree
               +select-tree(categoryTree)
         .inner-group
-          label(for="position") Vị trí
-          input(type="number" name="position" id="position")
-        .inner-group
           label(for="status") Trạng thái
           select(name="status" id="status")
-            option(value="") -- Chọn trạng thái --
-            option(value="active") Hoạt động
+            option(value="active" selected) Hoạt động
             option(value="inactive") Tạm dừng
         .inner-group.inner-two-col
           label(for="avatar") Ảnh đại diện

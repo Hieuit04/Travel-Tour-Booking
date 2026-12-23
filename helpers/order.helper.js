@@ -6,7 +6,6 @@ const variableConfig = require('../configs/variable.config');
 const seats = (item) => [
   ["stockAdult", item.quantityAdult],
   ["stockChildren", item.quantityChildren],
-  ["stockBaby", item.quantityBaby],
 ].filter(([, quantity]) => quantity > 0);
 
 const releaseStock = (items) => Promise.all(items.map(item => Tour.updateOne(
@@ -76,11 +75,10 @@ const isBlockedOnlineConfirm = (order, nextStatus, nextPaymentMethod) => {
 
 const isCount = (value) => Number.isInteger(value) && value >= 0;
 const validQuantities = (item) => Number.isInteger(item.quantityAdult) && item.quantityAdult >= 1
-  && isCount(item.quantityChildren) && isCount(item.quantityBaby);
+  && isCount(item.quantityChildren);
 
 const itemAmount = (item, tour) => (tour.newPriceAdult * item.quantityAdult)
-  + (tour.newPriceChildren * item.quantityChildren)
-  + (tour.newPriceBaby * item.quantityBaby);
+  + (tour.newPriceChildren * item.quantityChildren);
 
 // Giảm tối đa discountUpTo, chỉ tính trên các tour thuộc chiến dịch (chiến dịch không chọn tour: cả đơn)
 const couponDiscount = (promotion, lines) => {

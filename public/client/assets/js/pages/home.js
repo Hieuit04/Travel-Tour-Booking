@@ -139,7 +139,6 @@ if (formSearch) {
     "departureDate",
     "stockAdult",
     "stockChildren",
-    "stockBaby",
   ]
   formSearch.addEventListener('submit', (e) => {
     e.preventDefault();

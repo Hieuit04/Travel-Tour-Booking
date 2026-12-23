@@ -5,9 +5,6 @@ const variableConfig = require('../../configs/variable.config');
 const { checkPermission } = require('../../helpers/permission.helper');
 const { syncOrderStock, isBlockedOnlineConfirm } = require('../../helpers/order.helper');
 
-
-
-
 module.exports.list = async (req, res) => {
   const find = {
     deleted: false,

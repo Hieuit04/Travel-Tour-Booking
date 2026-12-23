@@ -50,11 +50,6 @@ block main
                         span.inner-price-old #{tour.priceChildren ? tour.priceChildren.toLocaleString('vi-VN') : 0} đ
                         input.inner-price-input(type="number" name="specialPriceChildren[]" placeholder="Giá ưu đãi TE" min="0" value=existing.specialPriceChildren)
                     .inner-price-group
-                      label Em bé (EB)
-                      .inner-price-input-wrap
-                        span.inner-price-old #{tour.priceBaby ? tour.priceBaby.toLocaleString('vi-VN') : 0} đ
-                        input.inner-price-input(type="number" name="specialPriceBaby[]" placeholder="Giá ưu đãi EB" min="0" value=existing.specialPriceBaby)
-                    .inner-price-group
                       label Số vé ưu đãi
                       input.inner-price-input(type="number" name="stockLimit[]" placeholder="VD: 10" min="0" value=existing.stockLimit)
                   button.btn-remove-selected(type="button" title="Xoá khỏi ưu đãi")

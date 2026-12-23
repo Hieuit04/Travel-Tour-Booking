@@ -19,7 +19,6 @@ const schema = new mongoose.Schema({
       },
       specialPriceAdult: Number,    // Giá ưu đãi người lớn
       specialPriceChildren: Number, // Giá ưu đãi trẻ em
-      specialPriceBaby: Number,     // Giá ưu đãi em bé
       stockLimit: Number,           // Số lượng vé giá ưu đãi tối đa
     }
   ],

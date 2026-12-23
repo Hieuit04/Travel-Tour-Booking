@@ -2,17 +2,17 @@
 const assert = require('assert');
 const { validQuantities, itemAmount, couponDiscount, syncOrderStock } = require('./order.helper');
 
-const item = (quantityAdult, quantityChildren = 0, quantityBaby = 0) => ({ quantityAdult, quantityChildren, quantityBaby });
+const item = (quantityAdult, quantityChildren = 0) => ({ quantityAdult, quantityChildren });
 assert.ok(validQuantities(item(1)));
-assert.ok(validQuantities(item(2, 1, 1)));
+assert.ok(validQuantities(item(2, 1)));
 assert.ok(!validQuantities(item(0, 2)));
 assert.ok(!validQuantities(item(1, -1)));
 assert.ok(!validQuantities(item(1.5)));
 assert.ok(!validQuantities(item("2")));
 assert.ok(!validQuantities({}));
 
-const tour = { newPriceAdult: 100, newPriceChildren: 50, newPriceBaby: 10 };
-assert.strictEqual(itemAmount(item(2, 1, 1), tour), 260);
+const tour = { newPriceAdult: 100, newPriceChildren: 50 };
+assert.strictEqual(itemAmount(item(2, 1), tour), 250);
 
 const lines = [{ tourId: "a", amount: 300 }, { tourId: "b", amount: 700 }];
 const promo = (discountUpTo, ...tourIds) => ({ discountUpTo, products: tourIds.map(tourId => ({ tourId })) });

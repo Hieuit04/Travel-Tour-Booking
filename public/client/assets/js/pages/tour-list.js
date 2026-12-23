@@ -18,7 +18,6 @@ if (boxFilter) {
     "departureDate",
     "stockAdult",
     "stockChildren",
-    "stockBaby",
     "price"
   ]
   const buttonApply = boxFilter.querySelector('.inner-button');
