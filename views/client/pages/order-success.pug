@@ -29,7 +29,7 @@ block main
           p Ngày đặt: <b>#{moment(order.createdAt).format("HH:mm - DD/MM/YYYY")}</b>
 
           if order.status === "initial" && ["zalopay", "vnpay"].includes(order.paymentMethod)
-            p(style="color: #EF3826;") Đơn hàng chưa được thanh toán.
+            p(style="color: #EF3826;" order-unpaid) Đơn hàng chưa được thanh toán.
               | 
               a(
                 href=`/order/payment-${order.paymentMethod}?orderCode=${order.code}&phone=${encodeURIComponent(order.phone)}`
@@ -78,3 +78,5 @@ block main
               .inner-label Thanh toán:
               .inner-price-hl #{order.total.toLocaleString("vi-VN")}đ
 
+block scripts
+  script(src="/client/assets/js/pages/order-success.js")
