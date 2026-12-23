@@ -1,6 +1,5 @@
 const moment = require('moment');
 const Order = require('../../models/order.model');
-const City = require('../../models/city.model');
 const variableConfig = require('../../configs/variable.config');
 const { releaseOrderStock } = require('../../helpers/order.helper');
 const { createAdminNotification } = require('../../helpers/notification.helper');
@@ -70,18 +69,6 @@ module.exports.list = async (req, res) => {
       .skip(skip)
       .limit(limit);
 
-    // Bổ sung cityName cho các đơn cũ chưa lưu
-    for (const order of orderList) {
-      if (order.items && order.items.length > 0) {
-        for (const item of order.items) {
-          if (!item.cityName && item.locationForm) {
-            const city = await City.findOne({ _id: item.locationForm });
-            if (city) item.cityName = city.name;
-          }
-        }
-      }
-    }
-
     res.render('client/pages/my-orders', {
       pageTitle: 'Đơn hàng của tôi',
       orderList: orderList,
@@ -111,16 +98,6 @@ module.exports.detail = async (req, res) => {
     if (!order) {
       res.redirect('/my-orders');
       return;
-    }
-
-    // Bổ sung cityName cho các tour trong đơn
-    if (order.items && order.items.length > 0) {
-      for (const item of order.items) {
-        if (!item.cityName && item.locationForm) {
-          const city = await City.findOne({ _id: item.locationForm });
-          if (city) item.cityName = city.name;
-        }
-      }
     }
 
     res.render('client/pages/my-order-detail', {

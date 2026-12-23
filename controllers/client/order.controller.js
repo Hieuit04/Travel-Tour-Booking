@@ -202,13 +202,6 @@ module.exports.success = async (req, res) => {
       res.redirect('/');
       return;
     }
-    // Fallback cho các đơn hàng cũ chưa lưu cityName
-    for (const item of order.items) {
-      if (!item.cityName && item.locationForm) {
-        const city = await City.findOne({ _id: item.locationForm });
-        if (city) item.cityName = city.name;
-      }
-    }
 
     res.render('client/pages/order-success', {
       pageTitle: 'Đặt hàng thành công',
