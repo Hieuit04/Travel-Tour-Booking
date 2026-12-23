@@ -75,24 +75,18 @@ module.exports.createPost = async (req, res) => {
       })
     }
 
-    // Lấy các tour được chọn: nếu đã đăng nhập thì lấy từ giỏ hàng trong DB, nếu không thì lấy từ client gửi lên
-    let itemsToOrder = [];
-    if (res.locals.account) {
-      const cart = await Cart.findOne({ accountId: res.locals.account.id });
-      itemsToOrder = cart
-        ? cart.items.filter(item => item.checked).map(item => ({
-            tourId: String(item.tourId),
-            locationForm: item.locationForm ? String(item.locationForm) : "",
-            quantityAdult: item.quantityAdult || 0,
-            quantityChildren: item.quantityChildren || 0,
-            checked: true,
-          }))
-        : [];
-    } else if (Array.isArray(req.body.items)) {
-      itemsToOrder = req.body.items;
-    }
+    // Lấy các tour được chọn từ giỏ hàng trong DB
+    const cart = await Cart.findOne({ accountId: res.locals.account.id });
+    const itemsToOrder = cart
+      ? cart.items.filter(item => item.checked).map(item => ({
+          tourId: String(item.tourId),
+          locationForm: item.locationForm ? String(item.locationForm) : "",
+          quantityAdult: item.quantityAdult || 0,
+          quantityChildren: item.quantityChildren || 0,
+        }))
+      : [];
 
-    if (!Array.isArray(itemsToOrder) || itemsToOrder.length === 0) {
+    if (itemsToOrder.length === 0) {
       return res.json({
         code: "error",
         message: "Vui lòng chọn ít nhất 1 tour!",
@@ -179,12 +173,10 @@ module.exports.createPost = async (req, res) => {
     });
 
     // Xoá các tour đã đặt khỏi giỏ hàng trong DB
-    if (res.locals.account) {
-      await Cart.updateOne(
-        { accountId: res.locals.account.id },
-        { $pull: { items: { checked: true } } }
-      );
-    }
+    await Cart.updateOne(
+      { accountId: res.locals.account.id },
+      { $pull: { items: { checked: true } } }
+    );
 
     res.json({
       code: "success",

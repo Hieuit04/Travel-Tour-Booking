@@ -36,21 +36,12 @@ if (orderForm) {
       const note = event.target.note.value
       const paymentMethod = event.target.paymentMethod.value
 
-      // Đã đăng nhập: server tự lấy các tour được chọn từ giỏ hàng trong DB
-      let cart = [];
-      if (!loggedIn) {
-        cart = cartStore.getLocal().filter(item => item.checked);
-        if (cart.length == 0) {
-          notyf.error("Vui lòng chọn ít nhất 1 tour!");
-          return;
-        }
-      }
+      // Server tự lấy các tour được chọn từ giỏ hàng trong DB
       const dataFinal = {
         fullName: fullName,
         phone: phone,
         note: note,
         paymentMethod: paymentMethod,
-        items: cart,
       }
       fetch('/order/create', {
         method: 'POST',
@@ -70,11 +61,6 @@ if (orderForm) {
             notyf.error(data.message);
           }
           if (data.code === 'success') {
-            // Cập nhật lại gior hàng
-            if (!loggedIn) {
-              cartStore.setLocal(cartStore.getLocal().filter(item => item.checked == false));
-            }
-            
             switch (paymentMethod) {
               case "money":
               case "bank":
