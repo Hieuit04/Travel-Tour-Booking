@@ -1,22 +1,3 @@
-// Coupon Form
-let appliedCoupon = "";
-const couponForm = document.querySelector('#couponForm');
-if (couponForm) {
-  const validator = new JustValidate('#couponForm');
-  validator
-    .addField("#coupon", [
-      {
-        rule: 'required',
-        errorMessage: 'Vui lòng nhập mã giảm giá!',
-      }
-    ])
-    .onSuccess((event) => {
-      appliedCoupon = event.target.elements.coupon.value.trim();
-      drawCart();
-    })
-}
-// End Coupon Form
-
 // Order Form
 const orderForm = document.querySelector('#orderForm');
 if (orderForm) {
@@ -70,7 +51,6 @@ if (orderForm) {
         note: note,
         paymentMethod: paymentMethod,
         items: cart,
-        coupon: appliedCoupon,
       }
       fetch('/order/create', {
         method: 'POST',
@@ -280,31 +260,7 @@ const drawCart = () => {
         elementCartList.innerHTML = htmlArray.join('');
         const elementSubTotal = pageCart.querySelector("[sub-total]");
         elementSubTotal.innerHTML = subTotal.toLocaleString("vi-VN");
-        const drawDiscount = (discount) => {
-          pageCart.querySelector("[discount]").innerHTML = discount.toLocaleString("vi-VN");
-          pageCart.querySelector("[total]").innerHTML = (subTotal - discount).toLocaleString("vi-VN");
-        };
-        drawDiscount(0);
-        if (appliedCoupon) {
-          fetch("/cart/coupon", {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              coupon: appliedCoupon,
-              items: data.cartDetail.filter(item => item.checked),
-            }),
-          })
-            .then(res => res.json())
-            .then(result => {
-              if (result.code === 'error') {
-                appliedCoupon = "";
-                notyf.error(result.message);
-              }
-              if (result.code === 'success') drawDiscount(result.discount);
-            })
-        }
+        pageCart.querySelector("[total]").innerHTML = subTotal.toLocaleString("vi-VN");
         eventInputQuantity();
         eventRemove();
         eventCheck();

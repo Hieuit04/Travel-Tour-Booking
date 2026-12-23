@@ -129,8 +129,8 @@ flowchart TB
 - **Interactive Tour Discovery:** Browse tours categorized by regions (Northern, Central, Southern Vietnam, International), with breadcrumb navigation.
 - **Multi-Factor Search & Filter:** Instant search by keywords, departure city, destination, duration, date, and price brackets.
 - **Detailed Tour Presentation:** Image slider galleries, itinerary timeline, included/excluded services, and hotel/transport information.
-- **Tiered Passenger Booking:** Distinct ticket selection and calculations for **Adults**, **Children**, and **Babies**.
-- **Shopping Cart & Checkout:** Persistent shopping cart, selective item checkout, coupon discount validation (minimum spend & category restrictions).
+- **Tiered Passenger Booking:** Distinct ticket selection and calculations for **Adults** and **Children**.
+- **Shopping Cart & Checkout:** Persistent shopping cart, selective item checkout.
 - **Seat Inventory Reservation:** Safe stock lock (`reserveStock`) upon order creation and instant rollback (`releaseStock`) on payment abort.
 - **Flexible Payments:** Support for Cash on Delivery (COD), Direct Bank Transfer, **ZaloPay**, and **VNPAY**.
 - **Customer Account Portal:**
@@ -150,7 +150,7 @@ flowchart TB
 - **Tour Management:** Full CRUD, multi-image upload, soft deletion with **Trash Bin** recovery/permanent delete.
 - **Hierarchical Category Tree:** Multi-level parent-child categorization.
 - **Order Management:** Lifecycle state updates (`initial` ➔ `paid` ➔ `confirmed` ➔ `done` ➔ `cancel`), automatic seat release upon cancellation.
-- **Promotions & Vouchers:** Configurable percentage or fixed discount coupons, usage caps, and validity periods.
+- **Promotions:** Campaigns with special tour prices, seat limits, and validity periods.
 - **Editorial Blog Management:** Review AI-generated draft articles, rich text formatting, approve to publish or reject.
 - **Staff & Customer Accounts:** Manage internal operator credentials and review/toggle customer status (`active` / `inactive`).
 - **Website Info Settings:** Real-time updates for website branding, logos, contact info, social links, and footer metadata.
@@ -220,7 +220,7 @@ project-5/
 │   │   ├── dashboard.controller.js# Revenue analytics & summary statistics
 │   │   ├── order.controller.js    # Order lifecycle management & status
 │   │   ├── profile.controller.js  # Admin operator profile
-│   │   ├── promotion.controller.js# Discount codes & coupon vouchers
+│   │   ├── promotion.controller.js# Promotion campaigns
 │   │   ├── setting.controller.js  # Roles, permissions & website settings
 │   │   ├── tour.controller.js     # Tour CRUD, trash bin & competitor pricing
 │   │   └── user.controller.js     # Customer account management
@@ -242,7 +242,7 @@ project-5/
 │   ├── categoryTree.helper.js     # Nested hierarchical category tree builder
 │   ├── generate.helper.js         # Token, OTP and Order code generators
 │   ├── mail.helper.js             # HTML email templates & Nodemailer dispatcher
-│   ├── order.helper.js            # Stock reserve/release, amount calculation, coupon check
+│   ├── order.helper.js            # Stock reserve/release, amount calculation
 │   ├── permission.helper.js       # In-controller permission verification
 │   ├── priceSuggest.helper.js     # Market price median & quartile recommendation algorithm
 │   ├── tour.helper.js             # Tour pricing formatting & discount processing
@@ -269,7 +269,7 @@ project-5/
 │   ├── forgot-password.model.js   # Password reset OTP tokens
 │   ├── order.model.js             # Booking orders, line items, discounts & stock flags
 │   ├── otp-verification.model.js  # Account registration OTP verification
-│   ├── promotion.model.js         # Discount coupons & applicability conditions
+│   ├── promotion.model.js         # Promotion campaigns & special prices
 │   ├── role.model.js              # RBAC roles & assigned permission lists
 │   ├── setting-website-info.model.js # Site metadata, branding & contact info
 │   └── tour.model.js              # Tour itineraries, prices, gallery & stock
@@ -463,7 +463,7 @@ Administrators can customize fine-grained permissions per role from `/admin/sett
 | `GET` | `/admin/tour/price-suggest` | Live market price suggestion endpoint |
 | `GET`, `POST`, `PATCH`, `DELETE` | `/admin/category` | Category tree management |
 | `GET`, `PATCH`, `DELETE` | `/admin/order` | Order status management & details |
-| `GET`, `POST`, `PATCH`, `DELETE` | `/admin/promotion` | Discount coupon management |
+| `GET`, `POST`, `PATCH`, `DELETE` | `/admin/promotion` | Promotion campaign management |
 | `GET`, `PATCH`, `DELETE` | `/admin/blog` | Editorial review, approve & publish AI blogs |
 | `GET`, `POST`, `PATCH`, `DELETE` | `/admin/account` | Staff accounts & permission assignments |
 | `GET`, `POST`, `PATCH`, `DELETE` | `/admin/setting/role` | Roles & permission matrices |

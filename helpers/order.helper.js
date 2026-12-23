@@ -1,6 +1,5 @@
 const Order = require('../models/order.model');
 const Tour = require('../models/tour.model');
-const Promotion = require('../models/promotion.model');
 const variableConfig = require('../configs/variable.config');
 
 const seats = (item) => [
@@ -80,30 +79,6 @@ const validQuantities = (item) => Number.isInteger(item.quantityAdult) && item.q
 const itemAmount = (item, tour) => (tour.newPriceAdult * item.quantityAdult)
   + (tour.newPriceChildren * item.quantityChildren);
 
-// Giảm tối đa discountUpTo, chỉ tính trên các tour thuộc chiến dịch (chiến dịch không chọn tour: cả đơn)
-const couponDiscount = (promotion, lines) => {
-  const ids = promotion.products.map(product => String(product.tourId));
-  const eligible = lines
-    .filter(line => !ids.length || ids.includes(String(line.tourId)))
-    .reduce((sum, line) => sum + line.amount, 0);
-  return Math.min(promotion.discountUpTo || 0, eligible);
-};
-
-// shortcut: mã không giới hạn lượt dùng và không kiểm tra trùng giữa các chiến dịch, thêm khi cần
-const findCouponDiscount = async (coupon, lines) => {
-  const code = String(coupon || "").trim().toUpperCase();
-  if (!code) return 0;
-  const now = new Date();
-  const promotion = await Promotion.findOne({
-    couponCode: code,
-    status: "active",
-    deleted: false,
-    timeStart: { $lte: now },
-    timeEnd: { $gte: now },
-  });
-  return promotion ? couponDiscount(promotion, lines) : 0;
-};
-
 module.exports = {
   reserveStock,
   releaseStock,
@@ -111,8 +86,6 @@ module.exports = {
   syncOrderStock,
   validQuantities,
   itemAmount,
-  couponDiscount,
-  findCouponDiscount,
   isOnlinePayment,
   isBlockedOnlineConfirm,
 };

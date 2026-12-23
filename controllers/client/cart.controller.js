@@ -2,7 +2,6 @@ const { isValidObjectId } = require('../../helpers/validate.helper');
 const Tour = require('../../models/tour.model.js');
 const City = require('../../models/city.model.js');
 const Cart = require('../../models/cart.model.js');
-const { itemAmount, findCouponDiscount } = require('../../helpers/order.helper');
 const moment = require('moment');
 
 module.exports.cart = async (req, res) => {
@@ -72,27 +71,6 @@ module.exports.detailPost = async (req, res) => {
   }
 }
 
-// [POST] /cart/coupon: xem trước số tiền giảm, /order/create tính lại khi đặt
-module.exports.couponPost = async (req, res) => {
-  try {
-    const { coupon, items } = req.body;
-    const lines = [];
-    for (const item of items) {
-      const tourDetail = await Tour.findOne({ _id: String(item.tourId), status: "active", deleted: false });
-      if (tourDetail) lines.push({ tourId: tourDetail.id, amount: itemAmount(item, tourDetail) });
-    }
-    const discount = await findCouponDiscount(coupon, lines);
-    if (!discount) {
-      return res.json({ code: "error", message: "Mã giảm giá không hợp lệ hoặc không áp dụng cho tour đã chọn!" });
-    }
-    res.json({ code: "success", discount: discount });
-  } catch (error) {
-    console.log(error);
-    res.json({ code: "error", message: "Dữ liệu không hợp lệ" });
-  }
-}
-
-
 module.exports.countGet = async (req, res) => {
   try {
     if (!res.locals.account) {
@@ -132,6 +110,9 @@ module.exports.addPost = async (req, res) => {
         const value = parseInt(raw[key]);
         fields[key] = Number.isNaN(value) || value < 0 ? 0 : value;
       }
+    }
+    if (fields.quantityAdult > 8 || fields.quantityChildren > 8) {
+      return res.json({ code: "error", message: "Số lượng tối đa là 8" });
     }
     if (raw.checked !== undefined) fields.checked = !!raw.checked;
     if (raw.locationForm && isValidObjectId(raw.locationForm)) {

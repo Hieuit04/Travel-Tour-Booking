@@ -72,9 +72,6 @@ block main
               .inner-label Tổng tiền:     
               .inner-price #{order.subTotal.toLocaleString("vi-VN")}đ
             .inner-item
-              .inner-label Giảm:
-              .inner-price #{order.discount > 0 ? "-" + order.discount.toLocaleString("vi-VN") : "0"}đ
-            .inner-item
               .inner-label Thanh toán:
               .inner-price-hl #{order.total.toLocaleString("vi-VN")}đ
 

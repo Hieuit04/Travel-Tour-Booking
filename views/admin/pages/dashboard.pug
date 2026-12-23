@@ -71,10 +71,6 @@ block main
                                   div Trẻ em: #{tour.quantityChildren} x #{tour.newPriceChildren.toLocaleString("vi-VN")}đ
                   td
                     div Tổng tiền: #{(item.subTotal || 0).toLocaleString("vi-VN")}đ
-                    if item.discount > 0
-                      div Giảm: #{item.discount.toLocaleString("vi-VN")}đ
-                    if item.couponCode || item.coupon
-                      div Mã giảm: #{item.couponCode || item.coupon}
                     div Thanh toán: #{(item.total || 0).toLocaleString("vi-VN")}đ
                     
                     - var paymentMethodItem = paymentMethodList ? paymentMethodList.find(pm => pm.value === item.paymentMethod) : null

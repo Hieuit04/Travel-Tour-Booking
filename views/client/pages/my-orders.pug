@@ -73,7 +73,6 @@ block main
                               div Khởi hành: #{moment(tour.departureDate).format('DD/MM/YYYY')}
                 td
                   div Tổng tiền: #{item.subTotal.toLocaleString("vi-VN")}đ
-                  div Giảm: #{item.discount.toLocaleString("vi-VN")}đ
                   div Thanh toán: <span class="text-red" style="font-weight: 700; color: #EF3826;">#{item.total.toLocaleString("vi-VN")}đ</span>
                   
                   - var paymentMethodItem = paymentMethodList.find(pm => pm.value === item.paymentMethod)

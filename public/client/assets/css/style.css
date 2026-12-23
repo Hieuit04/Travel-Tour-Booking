@@ -2967,50 +2967,6 @@ button {
   text-align: right;
 }
 
-.section-11 .inner-coupon {
-  margin-bottom: 15px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-
-
-.section-11 .inner-coupon form {
-  display: flex;
-  width: 50%;
-  position: relative;
-}
-
-.section-11 .inner-coupon .just-validate-error-label{
-  position: absolute;
-  top:105%;
-  left: 5px;
-}
-
-.section-11 .inner-coupon form input {
-  flex: 1;
-  height: 40px;
-  border: 1px solid #9EA0A3;
-  border-ridth: 0;
-  border-radius: 5px 0 0 5px;
-  padding: 0 12px;
-  font-weight: 400;
-  font-size: 14px;
-  color: #333333;
-}
-
-.section-11 .inner-coupon form button {
-  height: 40px;
-  padding: 0 24px;
-  background-color: var(--color-main);
-  font-weight: 400;
-  font-size: 14px;
-  color: white;
-  border: 0;
-  border-radius: 0 5px 5px 0;
-  cursor: pointer;
-}
-
 .section-11 .inner-price-list {
   display: grid;
   gap: 16px;
@@ -3056,12 +3012,6 @@ button {
 
   .section-11 .inner-tour-item .inner-quantity .inner-label {
     text-align: left;
-  }
-}
-
-@media (max-width: 768px) {
-  .section-11 .inner-coupon form {
-    width: 100%;
   }
 }
 

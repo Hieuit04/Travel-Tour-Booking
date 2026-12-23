@@ -9,7 +9,6 @@ const schema = new mongoose.Schema({
   note: String,
   items: Array,
   subTotal: Number,
-  discount: Number,
   total: Number,
   paymentMethod: String,
   status: String,

@@ -54,7 +54,6 @@ block main
           label(style="display: block; width: 100%; margin-bottom: 10px;") Thanh toán
           .inner-text
             div Tổng tiền: #{orderDetail.subTotal.toLocaleString("vi-VN")}đ
-            div Giảm: #{orderDetail.discount.toLocaleString("vi-VN")}đ
             div Thanh toán: <span class="text-red" style="color: #EF3826; font-size: 18px; font-weight: 700;">#{orderDetail.total.toLocaleString("vi-VN")}đ</span>
         
         //- Nút Quay lại danh sách: Nằm chính giữa khung

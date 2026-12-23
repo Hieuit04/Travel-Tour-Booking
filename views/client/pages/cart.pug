@@ -11,24 +11,11 @@ block main
             | Quay lại mua hàng
             i.fa-solid.fa-angle-right
         .inner-tour-list(cart-list)
-        //- .inner-coupon
-        //-   form#couponForm(action="")
-        //-     input#coupon(
-        //-       placeholder="Nhập mã giảm giá" 
-        //-       type="text" 
-        //-       name="coupon"
-        //-       )
-        //-     button Dùng Mã
         .inner-price-list
           .inner-item
             .inner-label Tổng tiền:     
             .inner-price 
               span(sub-total) 0
-              span đ
-          .inner-item
-            .inner-label Giảm:
-            .inner-price 
-              span(discount) 0
               span đ
           .inner-item
             .inner-label Thanh toán:
@@ -102,4 +89,4 @@ block main
   // End Section 12
 
 block scripts
-  script(src="/client/assets/js/pages/cart.js?v=3")
+  script(src="/client/assets/js/pages/cart.js?v=4")

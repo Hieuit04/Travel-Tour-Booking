@@ -68,7 +68,6 @@ block main
           label(for="") Thanh toán
           .inner-text
             div Tổng tiền: #{orderDetail.subTotal.toLocaleString("vi-VN")}đ
-            div Giảm: #{orderDetail.discount.toLocaleString("vi-VN")}đ
             div Thanh toán: <span class="text-red">#{orderDetail.total.toLocaleString("vi-VN")}đ</span>
         .inner-group.inner-two-col.text-center
           if isCancelled

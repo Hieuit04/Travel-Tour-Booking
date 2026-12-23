@@ -9,7 +9,7 @@ const CryptoJS = require('crypto-js'); // npm install crypto-js
 const moment = require('moment');
 const variableConfig = require('../../configs/variable.config');
 const { callbackPromise } = require('nodemailer/lib/shared');
-const { reserveStock, releaseStock, validQuantities, itemAmount, findCouponDiscount } = require('../../helpers/order.helper');
+const { reserveStock, releaseStock, validQuantities, itemAmount } = require('../../helpers/order.helper');
 const { createAdminNotification } = require('../../helpers/notification.helper');
 const Notification = require('../../models/notification.model');
 
@@ -66,7 +66,7 @@ module.exports.createPost = async (req, res) => {
       })
     }
 
-    const { fullName, phone, note, paymentMethod, coupon } = req.body;
+    const { fullName, phone, note, paymentMethod } = req.body;
     const validMethod = variableConfig.paymentMethodList.some(method => method.value === paymentMethod);
     if (!fullName || !phone || !validMethod) {
       return res.json({
@@ -109,7 +109,6 @@ module.exports.createPost = async (req, res) => {
 
     let subTotal = 0;
     const orderItems = [];
-    const lines = [];
 
     // Danh sách tour 
     for (const item of itemsToOrder) {
@@ -144,18 +143,8 @@ module.exports.createPost = async (req, res) => {
         if (city) orderItem.cityName = city.name;
       }
 
-      const amount = itemAmount(item, tourDetail);
-      subTotal += amount;
-      lines.push({ tourId: tourDetail.id, amount: amount });
+      subTotal += itemAmount(item, tourDetail);
       orderItems.push(orderItem);
-    }
-
-    const discount = await findCouponDiscount(coupon, lines);
-    if (coupon && !discount) {
-      return res.json({
-        code: "error",
-        message: "Mã giảm giá không hợp lệ hoặc không áp dụng cho tour đã chọn!",
-      })
     }
 
     const failedItem = await reserveStock(orderItems);
@@ -175,8 +164,7 @@ module.exports.createPost = async (req, res) => {
       note: note,
       items: orderItems,
       subTotal: subTotal,
-      discount: discount,
-      total: subTotal - discount,
+      total: subTotal,
       paymentMethod: paymentMethod,
       status: "initial",
       stockReserved: true,
@@ -185,7 +173,7 @@ module.exports.createPost = async (req, res) => {
 
     await createAdminNotification({
       title: 'Đơn đặt tour mới',
-      message: `${fullName} (${phone}) vừa đặt đơn ${code} (${(subTotal - discount).toLocaleString('vi-VN')}đ)`,
+      message: `${fullName} (${phone}) vừa đặt đơn ${code} (${subTotal.toLocaleString('vi-VN')}đ)`,
       type: 'order',
       link: `/${variableConfig.pathAdmin}/order/edit/${order.id}`,
     });
