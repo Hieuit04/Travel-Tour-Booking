@@ -1,0 +1,4 @@
+# Image job chỉ cần 2 file này; .dockerignore ở gốc là của web và bỏ cả 2 thư mục
+*
+!blog_automation/requirements.txt
+!price_scraper/requirements.txt
