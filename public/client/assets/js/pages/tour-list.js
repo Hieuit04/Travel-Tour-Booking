@@ -13,6 +13,7 @@ const boxFilter = document.querySelector('.box-filter');
 if (boxFilter) {
   const url = new URL(`${window.location.origin}/search`);
   const filterList = [
+    "keyword",
     "locationFrom",
     "locationTo",
     "departureDate",
@@ -50,7 +51,7 @@ if (boxFilter) {
 }
 // end Box filter
 
-// Ph�n trang
+// Phan trang
 const buttonsPagination = document.querySelectorAll('[button-pagination]');
 if(buttonsPagination.length > 0) {
   let url = new URL(window.location.href);
@@ -62,7 +63,7 @@ if(buttonsPagination.length > 0) {
     });
   });
 }
-// End Ph�n trang
+// End Phaan trang
 
 // Sắp xếp theo giá
 document.querySelectorAll('[button-sort]').forEach(button => {

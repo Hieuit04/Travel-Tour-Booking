@@ -3,11 +3,23 @@ const City = require('../../models/city.model');
 const { formatTourItem, tourSort } = require('../../helpers/tour.helper');
 const slugify = require('slugify');
 
+// "Hà   Nội" -> "ha-noi" (tự đổi "đ" thành "d" vì slugify biến "đ" thành "dj")
+const toSlug = (text) => slugify(String(text || "").replace(/đ/gi, "d"), { lower: true, strict: true });
+
 module.exports.list = async (req, res) => {
   const find = {
     status: "active",
     deleted: false,
   }
+  // Từ khóa (tìm trong tên tour, không phân biệt dấu, hoa thường và khoảng trắng thừa)
+  if (req.query.keyword) {
+    const keyword = toSlug(req.query.keyword);
+    // shortcut: đọc tên tất cả tour rồi so sánh, khi có hàng nghìn tour thì lưu sẵn tên không dấu trong DB
+    const tours = await Tour.find(find).select("tourName");
+    find._id = { $in: tours.filter(tour => toSlug(tour.tourName).includes(keyword)).map(tour => tour.id) };
+  }
+  // end Từ khóa
+
   // Điểm đi
   if (req.query.locationFrom) {
     find.location = { $in: [req.query.locationFrom] };

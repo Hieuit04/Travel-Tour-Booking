@@ -135,7 +135,7 @@ const formSearch = document.querySelector('[formSearch]');
 if (formSearch) {
   const url = new URL(`${window.location.origin}/search`);
   const filterList = [
-    "locationTo",
+    "keyword",
     "departureDate",
     "stockAdult",
     "stockChildren",

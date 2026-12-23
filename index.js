@@ -12,6 +12,7 @@ const { initSocket } = require('./configs/socket.config');
 const adminRouter = require('./routes/admin/index.route');
 const clientRouter = require('./routes/client/index.route');
 const { pathAdmin } = require('./configs/variable.config');
+const { cancelUnpaidOrders } = require('./helpers/cancelUnpaid.helper');
 
 const app = express();
 const server = http.createServer(app);
@@ -19,6 +20,7 @@ initSocket(server);
 const port = 3000;
 
 connectDB(); // Kết nối đến cơ sở dữ liệu MongoDB
+setInterval(cancelUnpaidOrders, 60 * 1000); // Mỗi phút hủy đơn online quá 15 phút chưa thanh toán
 
 // Cấu hình thư mục mặc định chứa giao diện 
 app.set('views', path.join(__dirname, 'views'));
