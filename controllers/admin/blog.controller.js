@@ -1,5 +1,4 @@
 const { sendToQueue } = require('../../configs/queue.config');
-const fs = require('fs');
 const Blog = require('../../models/blog.model');
 const Tour = require('../../models/tour.model');
 const moment = require('moment');
@@ -200,7 +199,6 @@ module.exports.editPatch = async (req, res) => {
           files: [{ field: "avatar", fileId: avatarPath, folder: "blogs" }],
         });
       } catch (error) {
-        fs.unlink(avatarPath, () => {});
         message += " Chưa cập nhật được ảnh đại diện, vui lòng tải lại ảnh sau.";
       }
     }

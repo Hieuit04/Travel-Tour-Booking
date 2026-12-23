@@ -63,7 +63,6 @@ if (orderForm) {
           if (data.code === 'success') {
             switch (paymentMethod) {
               case "money":
-              case "bank":
                 drawNotyf('success', data.message);
                 window.location.href = `/order/success?orderCode=${data.orderCode}&phone=${phone}`;
                 break;
@@ -82,23 +81,6 @@ if (orderForm) {
           }
         })
     })
-
-  // Bank info section12
-  const bankInfo = orderForm.querySelector('.inner-bank ');
-  const paymentMethods = orderForm.querySelectorAll('input[name="paymentMethod"]');
-  if (bankInfo && paymentMethods.length > 0) {
-    paymentMethods.forEach((input) => {
-      input.addEventListener('change', () => {
-        if (input.id === 'paymentMethodBank' && input.checked) {
-          bankInfo.classList.add('show');
-        } else {
-          bankInfo.classList.remove('show');
-        }
-      })
-    })
-  }
-  // End Bank info section12
-
 }
 // End Order Form
 
@@ -131,7 +113,7 @@ const eventInputQuantity = () => {
 }
 
 const eventRemove = () => {
-  const listButtonRemove = document.querySelectorAll("[button-remove")
+  const listButtonRemove = document.querySelectorAll("[button-remove]")
   listButtonRemove.forEach(button => {
     button.addEventListener("click", async () => {
       const tourId = button.getAttribute("tourId")

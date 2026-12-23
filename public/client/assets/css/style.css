@@ -3157,32 +3157,6 @@ button {
   color: #333333;
 }
 
-.section-12 .inner-bank {
-  margin-top: 20px;
-  background-color: #F3F3F3;
-  border-radius: 4px;
-  padding: 15px;
-  display:none;
-}
-.section-12 .inner-bank.show{
-  display: block;
-}
-
-.section-12 .inner-bank .inner-title {
-  font-weight: 600;
-  font-size: 16px;
-  color: var(--color-main);
-  margin-bottom: 10px;
-}
-
-.section-12 .inner-bank .inner-text {
-  display: grid;
-  gap: 6px;
-  font-weight: 400;
-  font-size: 14px;
-  color: #4F4F4F;
-}
-
 .section-12 .inner-button {
   margin-top: 30px;
   text-align: center;
