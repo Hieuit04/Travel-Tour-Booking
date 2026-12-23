@@ -17,6 +17,13 @@ block main
                 src="/client/assets/images/icon-filter.svg"
                 )
             .inner-group
+              label.inner-label(for="") Từ khóa
+              input(
+                name="keyword" 
+                type="text"
+                placeholder="Tên tour"
+                )
+            .inner-group
               label.inner-label(for="") Điểm đi
               select(name="locationFrom")
                 option(value="") -- Chọn điểm đi --
@@ -91,4 +98,4 @@ block main
   // End Section 9
 
 block scripts
-  script(src="/client/assets/js/pages/tour-list.js?v=2")
+  script(src="/client/assets/js/pages/tour-list.js?v=3")
