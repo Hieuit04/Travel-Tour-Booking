@@ -473,9 +473,7 @@ if (priceSuggest) {
         priceSuggest.querySelector('.inner-suggest-range').textContent =
           `Khoảng phổ biến: ${money(s.p25)} - ${money(s.p75)} · thấp nhất ${money(s.min)} · cao nhất ${money(s.max)}`;
         priceSuggest.querySelector('.inner-suggest-basis').textContent =
-          `Tính từ ${s.count} tour ${data.basisText}${data.duration.days ? '' : ' (chưa chọn thời gian)'}.`
-          + (data.allFlown ? ' Các tour này đều khởi hành từ xa, giá có thể gồm vé máy bay nên cao hơn tour đường bộ.'
-            : data.flownCount ? ` Không tính ${data.flownCount} tour khởi hành từ xa (giá thường gồm vé máy bay).` : '');
+          `Tính từ ${s.count} tour ${data.basisText}${data.duration.days ? '' : ' (chưa chọn thời gian)'}.`;
         priceSuggest.querySelector('.inner-suggest-toggle').textContent = `Xem ${data.tours.length} tour đối thủ`;
 
         const stale = priceSuggest.querySelector('.inner-suggest-stale');

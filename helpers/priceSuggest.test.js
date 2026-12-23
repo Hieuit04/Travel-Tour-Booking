@@ -56,27 +56,6 @@ const longTrip = suggest(rows, ["Đà Lạt"], "10 ngày 9 đêm");
 assert.strictEqual(longTrip.stats.count, 4);
 assert.ok(longTrip.suggestedPrice > r.suggestedPrice);
 
-// tour bay từ xa (gồm vé máy bay) không kéo giá lên, vẫn hiện trong bảng
-const flight = (name, price, from) => row(name, price, 3, 2, from);
-const north = [
-  flight("Sapa bản Cát Cát", 2000000, "Hà Nội"),
-  flight("Sapa Fansipan", 3000000),
-  flight("Sapa mùa lúa", 2500000, "Hà Nội"),
-  flight("Sapa bay khứ hồi", 9000000, "TP. Hồ Chí Minh"),
-  flight("Sapa 3N2Đ từ TP.HCM", 8000000),
-];
-const sapa = suggest(north, ["Sapa"], "3 ngày 2 đêm");
-assert.strictEqual(sapa.suggestedPrice, 2500000);
-assert.strictEqual(sapa.flownCount, 2);
-assert.strictEqual(sapa.tours.length, 5);
-// chỉ có tour bay thì vẫn dùng, còn hơn không có gợi ý
-const onlyFlights = suggest(north.slice(3), ["Sapa"], "3 ngày 2 đêm");
-assert.strictEqual(onlyFlights.stats.count, 2);
-assert.strictEqual(onlyFlights.allFlown, true);
-assert.strictEqual(sapa.allFlown, false);
-// khởi hành từ TP.HCM đi miền Nam là tour đường bộ
-assert.strictEqual(suggest([flight("Cần Thơ chợ nổi", 2000000, "Hồ Chí Minh")], ["Cần Thơ"], "3N2Đ").flownCount, 0);
-
 assert.strictEqual(suggest(rows, ["Côn Đảo"], "").stats, null);
 
 const now = new Date("2026-11-06");
