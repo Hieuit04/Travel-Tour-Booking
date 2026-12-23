@@ -453,7 +453,7 @@ if (priceSuggest) {
     const locations = [...priceSuggest.querySelectorAll('input[name="suggestLocations"]:checked')].map(i => i.value);
     const time = priceSuggest.querySelector('input[name="suggestTime"]:checked').value;
     const id = ++requestId;
-    if (!locations.length) {
+    if (!locations.length || !time) {
       setLoading(false);
       showEmpty('Chọn địa điểm và thời gian để xem gợi ý.');
       return;
@@ -473,7 +473,7 @@ if (priceSuggest) {
         priceSuggest.querySelector('.inner-suggest-range').textContent =
           `Khoảng phổ biến: ${money(s.p25)} - ${money(s.p75)} · thấp nhất ${money(s.min)} · cao nhất ${money(s.max)}`;
         priceSuggest.querySelector('.inner-suggest-basis').textContent =
-          `Tính từ ${s.count} tour ${data.basisText}${data.duration.days ? '' : ' (chưa chọn thời gian)'}.`;
+          `Tính từ ${s.count} tour ${data.basisText}.`;
         priceSuggest.querySelector('.inner-suggest-toggle').textContent = `Xem ${data.tours.length} tour đối thủ`;
 
         tbody.replaceChildren(...data.tours.map(t => {
