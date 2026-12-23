@@ -101,7 +101,7 @@ module.exports.list = async (req, res) => {
     .skip(skip)
     .limit(limit)
     .sort({
-      position: "desc"
+      position: "asc"
     });
 
   for (const item of tourList) {
@@ -202,30 +202,35 @@ module.exports.createPost = async (req, res) => {
     if (req.body.position) {
       const parsedPosition = parseInt(req.body.position);
       if (Number.isInteger(parsedPosition) && parsedPosition >= 1) {
-        // Không cho phép nhảy cóc vượt quá vị trí cuối cùng hiện có (max + 1)
-        req.body.position = Math.min(parsedPosition, nextPosition);
+        if (parsedPosition > nextPosition) {
+          res.json({
+            code: "error",
+            message: `Vị trí tối đa cho phép là ${nextPosition}!`,
+          });
+          return;
+        }
+        req.body.position = parsedPosition;
       } else {
-        req.body.position = nextPosition;
+        req.body.position = 1;
       }
-
-      const existPosition = await Tour.exists({
-        deleted: false,
-        position: req.body.position,
-      });
-      if (existPosition) {
-        await Tour.updateMany(
-          {
-            deleted: false,
-            position: { $gte: req.body.position },
-          },
-          {
-            $inc: { position: 1 },
-          }
-        );
-      }
+    } else {
+      req.body.position = 1;
     }
-    else {
-      req.body.position = nextPosition;
+
+    const existPosition = await Tour.exists({
+      deleted: false,
+      position: req.body.position,
+    });
+    if (existPosition) {
+      await Tour.updateMany(
+        {
+          deleted: false,
+          position: { $gte: req.body.position },
+        },
+        {
+          $inc: { position: 1 },
+        }
+      );
     }
     // 1. Lấy id ảnh đã được Multer ghi thẳng vào GridFS
     const avatarPath = (req.files && req.files.avatar && req.files.avatar.length > 0) 
@@ -237,6 +242,7 @@ module.exports.createPost = async (req, res) => {
       : [];
 
     // 2. Tạm thời để trống ảnh trên DB; nếu có ảnh cần upload thì đặt status = 'processing'
+    const desiredStatus = req.body.status === "inactive" ? "inactive" : "active";
     req.body.avatar = "";
     req.body.images = [];
     if (avatarPath || imagePaths.length > 0) {
@@ -280,7 +286,7 @@ module.exports.createPost = async (req, res) => {
         model: "Tour",
         id: newRecord.id,
         files: mediaFiles,
-        statusSuccess: "active",
+        statusSuccess: desiredStatus,
         statusFail: "upload_failed",
       });
     }
@@ -303,7 +309,7 @@ module.exports.createPost = async (req, res) => {
 module.exports.edit = async (req, res) => {
   try {
     const id = req.params.id;
-    const tourDetail = await Tour.findById(id);
+    const tourDetail = await Tour.findOne({ _id: id, deleted: false });
     if (!tourDetail) {
       res.redirect(`/${pathAdmin}/tour/list`);
       return;
@@ -323,14 +329,14 @@ module.exports.edit = async (req, res) => {
     });
   } catch (error) {
     console.log(error)
-    res.redirect('/${pathAdmin}/category/list');
+    res.redirect(`/${pathAdmin}/tour/list`);
   }
 }
 
 module.exports.editPatch = async (req, res) => {
   try {
     const id = req.params.id;
-    const tourDetail = await Tour.findById(id);
+    const tourDetail = await Tour.findOne({ _id: id, deleted: false });
     if (!tourDetail) {
       res.json({
         code: "error",
@@ -354,16 +360,24 @@ module.exports.editPatch = async (req, res) => {
       ? Math.max(oldPos, maxOtherPos)
       : maxOtherPos + 1;
 
+    const fallbackPos = typeof oldPos === "number" ? oldPos : 1;
     if (req.body.position) {
       const parsedPosition = parseInt(req.body.position);
       if (Number.isInteger(parsedPosition) && parsedPosition >= 1) {
-        req.body.position = Math.min(parsedPosition, maxAllowedPos);
+        if (parsedPosition > maxAllowedPos) {
+          res.json({
+            code: "error",
+            message: `Vị trí tối đa cho phép là ${maxAllowedPos}!`,
+          });
+          return;
+        }
+        req.body.position = parsedPosition;
       } else {
-        req.body.position = maxAllowedPos;
+        req.body.position = fallbackPos;
       }
     }
     else {
-      req.body.position = maxAllowedPos;
+      req.body.position = fallbackPos;
     }
 
     const newPos = req.body.position;
@@ -434,7 +448,7 @@ module.exports.editPatch = async (req, res) => {
     if (shouldRemoveImages) {
       req.body.images = [];
     }
-    req.body.createdBy = res.locals.account.id;
+    delete req.body.createdBy;
     req.body.priceAdult = req.body.priceAdult ? parseInt(req.body.priceAdult) : 0;
     req.body.priceChildren = req.body.priceChildren ? parseInt(req.body.priceChildren) : 0;
     req.body.newPriceAdult = req.body.newPriceAdult ? parseInt(req.body.newPriceAdult) : 0;

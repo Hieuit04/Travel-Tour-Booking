@@ -44,7 +44,7 @@ module.exports.list = async (req, res) => {
       page = parseInt(req.query.page);
     }
     const skip = (page - 1) * limit;
-    
+
     const totalRecord = await Promotion.countDocuments(find);
     const totalPages = Math.ceil(totalRecord / limit);
     const pagination = {
@@ -128,7 +128,7 @@ module.exports.getTours = async (req, res) => {
     const totalRecord = await Tour.countDocuments(find);
     const totalPages = Math.ceil(totalRecord / limit);
 
-    const tourList = await Tour.find(find).skip(skip).limit(limit).sort({ position: 'desc' });
+    const tourList = await Tour.find(find).skip(skip).limit(limit).sort({ position: 'asc' });
 
     // Gắn tên người tạo
     const result = [];

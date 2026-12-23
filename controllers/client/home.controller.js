@@ -58,7 +58,7 @@ module.exports.home = async (req, res) => {
     tourListSection2 = await Tour.find({
       deleted: false,
       status: "active"
-    }).sort({ position: "desc" }).limit(6);
+    }).sort({ position: "asc" }).limit(6);
   }
 
   for (const item of tourListSection2) {
@@ -96,7 +96,7 @@ module.exports.home = async (req, res) => {
           }
         })
         .sort({
-          position: "desc"
+          position: "asc"
         })
         .limit(8);
       for (const item of tourListSection4) {
