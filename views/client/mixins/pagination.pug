@@ -1,0 +1,28 @@
+mixin pagination(pagination)
+  if pagination && pagination.totalPage > 0
+    .box-pagination
+      button(button-pagination=pagination.currentPage - 1 disabled=(pagination.currentPage == 1 ? true : false))
+        i.fa-solid.fa-angles-left
+
+      - 
+        var pages = [];
+        if (pagination.totalPage <= 5) {
+          for (var i = 1; i <= pagination.totalPage; i++) pages.push(i);
+        } else {
+          if (pagination.currentPage <= 3) {
+            pages = [1, 2, 3, 4, '...', pagination.totalPage];
+          } else if (pagination.currentPage >= pagination.totalPage - 2) {
+            pages = [1, '...', pagination.totalPage - 3, pagination.totalPage - 2, pagination.totalPage - 1, pagination.totalPage];
+          } else {
+            pages = [1, '...', pagination.currentPage - 1, pagination.currentPage, pagination.currentPage + 1, '...', pagination.totalPage];
+          }
+        }
+
+      each page in pages
+        if page == '...'
+          button(disabled=true) ...
+        else
+          button(class=(pagination.currentPage == page ? "active" : "") button-pagination=page) #{page}
+
+      button(button-pagination=pagination.currentPage + 1 disabled=(pagination.currentPage == pagination.totalPage ? true : false))
+        i.fa-solid.fa-angles-right

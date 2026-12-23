@@ -45,8 +45,20 @@ module.exports.list = async (req, res) => {
     }
   }
 
+  // Phân trang
+  const pagination = {
+    currentPage: Math.max(1, parseInt(req.query.page) || 1),
+    limitItems: 9
+  };
+  pagination.skip = (pagination.currentPage - 1) * pagination.limitItems;
+  pagination.totalItems = await Tour.countDocuments(find);
+  pagination.totalPage = Math.ceil(pagination.totalItems / pagination.limitItems);
+  // end Phân trang
+
   const tourList = await Tour.find(find)
-    .sort(tourSort(req.query.sort));
+    .sort(tourSort(req.query.sort))
+    .skip(pagination.skip)
+    .limit(pagination.limitItems);
   for (const item of tourList) {
     formatTourItem(item)
   }
@@ -59,5 +71,6 @@ module.exports.list = async (req, res) => {
     tourList: tourList,
     cityList: cityList,
     cityListVN: cityListVN,
+    pagination: pagination,
   });
 }

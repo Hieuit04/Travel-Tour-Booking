@@ -9,5 +9,5 @@ module.exports.formatTourItem = (item) => {
 module.exports.tourSort = (sort) => {
   if (sort === "price-asc") return { newPriceAdult: 1, _id: 1 };
   if (sort === "price-desc") return { newPriceAdult: -1, _id: 1 };
-  return { position: "desc" };
+  return { position: -1, _id: 1 };
 }

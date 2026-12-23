@@ -1,6 +1,7 @@
 extends ../layouts/default.pug
 include ../mixins/breadcrumb.pug
 include ../mixins/product-item.pug
+include ../mixins/pagination.pug
 block main
   // Section 9
   .section-9
@@ -76,7 +77,7 @@ block main
                 i.fa-solid.fa-square-arrow-up-right.inner-rotate-90
             .inner-total
               | Tất cả:
-              b  #{tourList.length} tour
+              b #{pagination.totalItems} tour
             button.inner-button-filter
               | Bộ Lọc
               img(
@@ -86,15 +87,7 @@ block main
           .inner-wrap-3
             each item in tourList 
               +product-item(item)
-          .box-pagination
-            button
-              i.fa-solid.fa-angles-left
-            button.active 1
-            button 2
-            button 3
-            button 4
-            button
-              i.fa-solid.fa-angles-right
+          +pagination(pagination)
   // End Section 9
 
 block scripts
